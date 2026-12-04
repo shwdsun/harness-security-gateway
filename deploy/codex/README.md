@@ -6,7 +6,7 @@ credentials, enrollment, or service startup.
 
 > **Scope (legacy V3 template):** This bundle prepares the measured **V3
 > `credential-exposed-personal` development template** (September 10–11, 2026
-> native tuple, rebuilt with Go 1.26.10 for security fixes); it is not an
+> native tuple, rebuilt with Go 1.26.11 for security fixes); it is not an
 > installer, production image, or deployment authorization. For the isolated
 > authentication contract where reusable credentials stay in `Owner` outside the
 > Runner, see [Codex Profile v4](../../docs/codex-profile-v4.md) and
@@ -52,7 +52,7 @@ export GOMODCACHE=/absolute/offline-go-modules
 export GOCACHE=/absolute/private-go-cache
 export GOTMPDIR=/absolute/private-build-temp
 python3 deploy/codex/build.py \
-  --go /absolute/go1.26.10/bin/go \
+  --go /absolute/go1.26.11/bin/go \
   --native-artifacts /absolute/verified-native-artifacts \
   --tool-package /absolute/verified-six-file-package \
   --output /absolute/new-bundle-directory

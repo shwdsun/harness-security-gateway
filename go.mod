@@ -1,6 +1,6 @@
 module github.com/shwdsun/harness-security-gateway
 
-go 1.26.10
+go 1.26.11
 
 require (
 	golang.org/x/sys v0.46.0

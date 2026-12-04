@@ -28,8 +28,8 @@ locally approved coding-harness targets.
   Linux `/proc/sys/kernel/random/boot_id`, and runtime/provider packages include
   Linux-only files). `make demo-security` runs offline without `processlock`, and
   `codexintegration` specifically requires `linux/amd64`.
-- **Go `1.26.10+`** (or **`1.27.3+`** if using Go 1.27), pinned in `go.mod` for the
-  `GO-2026-6809` certificate-chain verification fix.
+- **Go `1.26.11+`** (or **`1.27.4+`** if using Go 1.27), pinned in `go.mod` for the
+  `GO-2026-6859` `net/http` security fix.
 - **`jq`** for example configuration checks (`make config-check`), comparison-suite
   checks (`make bakeoff-check`), and local runbook scripts.
 - **`python3`** for documentation checks (`make docs-check`), plus Python 3.11+ if

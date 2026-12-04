@@ -20,8 +20,8 @@ authorization and execution boundary.
 
 ## Try the offline demonstration
 
-Requires Go 1.26.10+ (Go 1.27 users need 1.27.3+) to include the
-[certificate-chain verification fix](https://go.dev/doc/devel/release#go1.26.10).
+Requires Go 1.26.11+ (Go 1.27 users need 1.27.4+) to include the
+[net/http security fix](https://go.dev/doc/devel/release#go1.26.11).
 Full repository tests and `go vet ./...` target Linux (`SO_PEERCRED`, `flock`,
 `openat2`); `make demo-security` runs standalone on any Go platform.
 

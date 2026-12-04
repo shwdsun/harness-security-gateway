@@ -1,14 +1,16 @@
 # Current implementation status
 
-Snapshot: **2026-10-21** (pre-alpha). The local offline demonstration and simulated
-container workflow are runnable today, while a supported real Discord-to-Codex
-installation is not ready; see [core concepts](concepts.md) and [deployment paths](deployment.md).
+Snapshot: **2026-12-04** (pre-alpha; source build floor Go 1.26.11+ / 1.27.4+ for
+[`GO-2026-6859`](https://pkg.go.dev/vuln/GO-2026-6859), real-service evidence dated
+2026-10-19/21). The local offline demonstration and simulated container workflow are
+runnable today, while a supported real Discord-to-Codex installation is not ready;
+see [core concepts](concepts.md) and [deployment paths](deployment.md).
 
 ## What you can run today
 
 | Workflow | Prerequisites | What it demonstrates |
 | --- | --- | --- |
-| Offline security demonstration (`make demo-security`) | Go (1.26.10+ or 1.27.3+); no Docker or platform/provider credentials | Five specific authorization, crash-persistence, and duplicate-event properties using actual gateway code |
+| Offline security demonstration (`make demo-security`) | Go (1.26.11+ or 1.27.4+); no Docker or platform/provider credentials | Five specific authorization, crash-persistence, and duplicate-event properties using actual gateway code |
 | [Local mock runbook](runbook.md) | Go, `jq`, a directly owned rootless Docker daemon, and a prepared image with a repository digest | Gateway-to-container execution with a simulated harness, durable task state, and cleanup |
 
 The mock harness returns controlled test output rather than asking a model to work,
