@@ -1,5 +1,7 @@
 # Codex native network canary
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 This opt-in Linux check tests one prerequisite for the blocked Codex profiles:
 whether the pinned CLI's sandbox helper can deny new IPv4/IPv6 TCP/UDP sockets
 while still executing a child process. It grants no runtime authority and does

@@ -1,5 +1,7 @@
 # Codex provider control and credential delivery
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 **2026-09-10 update:** the [runtime-owned provider canary](codex-provider-canary.md)
 now implements endpoint lifetime, bootstrap mount verification, fixed upstream
 operations and an opt-in local preparation command. Completion/replay, held-tool
@@ -56,12 +58,12 @@ consumer were witnessed below; normal executable configuration stays blocked.
 
 | Evidence | Supported conclusion | Limit |
 | --- | --- | --- |
-| [V3 native fixture](../internal/codexadapter/tools_canary_linux_test.go) | Fixed CLI can send bounded `POST /v1/responses` requests to a local HTTP simulator while native tool IP access is denied | Custom provider and synthetic environment bearer; no ChatGPT auth-file or production traffic equivalence |
-| Dated single-file refresh witness summarized in [credential lifecycle](credential-source-lifecycle.md) | CLI 0.151.0 persisted a synthetic refresh through a RW bind; the RO control did not persist it | App-server `account/read`, internal test URL override, no native tool turn; RPC success alone did not attest persistence |
+| [V3 native fixture](../../internal/codexadapter/tools_canary_linux_test.go) | Fixed CLI can send bounded `POST /v1/responses` requests to a local HTTP simulator while native tool IP access is denied | Custom provider and synthetic environment bearer; no ChatGPT auth-file or production traffic equivalence |
+| Dated single-file refresh witness summarized in [credential lifecycle](../credential-source-lifecycle.md) | CLI 0.151.0 persisted a synthetic refresh through a RW bind; the RO control did not persist it | App-server `account/read`, internal test URL override, no native tool turn; RPC success alone did not attest persistence |
 | [Built-in provider inventory](codex-provider-operations.md), 2026-09-09 21:04–21:05 UTC | Fresh and refreshed synthetic file auth completed native `exec`; default operation paths, WebSocket attempts and compressed HTTP fallback observed | Offline TLS simulator, temporary auth file and empty catalog; no real upstream, tool execution or production allowlist |
 | Pinned CLI's `responses-api-proxy --help`, read on 2026-09-09 | An internal proxy command exists with a configurable upstream and optional dump/shutdown functions | Help is not a ChatGPT refresh, authorization, redaction or lifecycle audit; do not adopt this command as the mediator |
-| [Adapter invocation](../internal/codexadapter/adapter.go) | Closed child environment; tool networking and native `network_proxy` are disabled | Default invocation has no provider endpoint; the separate tagged canary adds the fixed relay/CA overlay |
-| [Runtime construction](../internal/dockerruntime/runtime.go), [credential consumer](../internal/dockerruntime/credential_linux_amd64.go) | Default mock-only; explicit tagged synthetic V3 template owns held-source handoff and verification before HRP | No normal executable credential configuration or real-provider route |
+| [Adapter invocation](../../internal/codexadapter/adapter.go) | Closed child environment; tool networking and native `network_proxy` are disabled | Default invocation has no provider endpoint; the separate tagged canary adds the fixed relay/CA overlay |
+| [Runtime construction](../../internal/dockerruntime/runtime.go), [credential consumer](../../internal/dockerruntime/credential_linux_amd64.go) | Default mock-only; explicit tagged synthetic V3 template owns held-source handoff and verification before HRP | No normal executable credential configuration or real-provider route |
 
 Current [OpenAI configuration documentation](https://learn.chatgpt.com/docs/config-file/config-reference)
 describes `features.network_proxy` as a sandboxed-command proxy. That feature
@@ -80,7 +82,7 @@ and paths. Do not call a CONNECT allowlist operation-level enforcement.
 
 ## First enforcement consumer: synthetic Responses
 
-The [consumer](../internal/responsesgate/gate.go) is implemented as a small
+The [consumer](../../internal/responsesgate/gate.go) is implemented as a small
 HTTP/1.1 service for one deadline-bearing Run context. Its only upstream is an
 in-process synthetic responder supplied by trusted construction. Forwarded
 requests have no URL, host, dialer or credential locator. Its listener and
@@ -219,7 +221,7 @@ by design, and a bind mount has a different mount view. Reuse the supported
 physical-object encoding, with explicit receiver mount/process attestation.
 Do not substitute an inode-only or token-content comparison.
 
-The [ContainerMount component](../internal/credentialsource/container_mount_linux_amd64.go)
+The [ContainerMount component](../../internal/credentialsource/container_mount_linux_amd64.go)
 now provides independent process/mount verification on a held source. It
 retains a pidfd and proc directory; its Validate method remains an observation
 under an inert immutable bootstrap. The caller owns serialized final validation,
@@ -242,8 +244,8 @@ An image digest or the V3 contract fingerprint alone does not bind this behavior
 
 ## Completed local receiver witness
 
-The [fixed bootstrap](../cmd/credential-bootstrap/main_linux.go) and
-[private launch phase](../internal/bootstrapgate/gate_linux.go) are implemented
+The [fixed bootstrap](../../cmd/credential-bootstrap/main_linux.go) and
+[private launch phase](../../internal/bootstrapgate/gate_linux.go) are implemented
 and omitted from the default build. The phase waits at most ten seconds;
 EOF/cancel/timeout/malformed input denies launch. Already queued extra bytes
 are rejected. It reads no future HRP bytes in the valid flow; after exec, a
@@ -274,15 +276,15 @@ client, not a controller crash with durable database recovery. The native
 source was newly created for this witness; no production enrollment command,
 credential generation registration or credential secrecy claim is added.
 
-The [bootstrap tests](../internal/bootstrapgate/gate_linux_test.go) also cover
+The [bootstrap tests](../../internal/bootstrapgate/gate_linux_test.go) also cover
 truncation, queued duplicate permission, cancellation/deadline and preserved
-subsequent input; [receiver tests](../internal/credentialsource/container_mount_linux_amd64_test.go)
+subsequent input; [receiver tests](../../internal/credentialsource/container_mount_linux_amd64_test.go)
 reject unbound process/cgroup and unsupported mount views. Do not repeat the
 completed generic bind, refresh or receiver witness as an unfinished stage.
 
 ## Completed synthetic consumer witness
 
-On **2026-09-09 UTC**, the [HTTP boundary tests](../internal/responsesgate/gate_test.go)
+On **2026-09-09 UTC**, the [HTTP boundary tests](../../internal/responsesgate/gate_test.go)
 exercised the actual parser, handler and streaming path with a fixed in-process
 responder and net.Pipe connections. They covered closed/open admission, exact
 operation/model/authentication, ambiguous routing/framing, duplicate JSON keys,
@@ -290,7 +292,7 @@ header stripping, exact/oversized bodies, failed-dispatch budgets, concurrent
 requests, fresh-Run bearer isolation and no second pipelined dispatch. This
 consumer creates no dialer, network listener or provider connection itself.
 
-The [lifetime tests](../internal/responsesgate/lifetime_test.go) use Go's virtual
+The [lifetime tests](../../internal/responsesgate/lifetime_test.go) use Go's virtual
 test clock to check header/body/responder/stream stalls, Run deadline and client
 disconnect. Stop cancels work and closes owned transport; the original Serve
 call waits for admitted handlers and responder-body cleanup. Body, connection
@@ -316,7 +318,7 @@ At **2026-09-09 08:16 UTC**, one offline rootless Docker fixture combined the
 actual source/mounted-object verifier, fixed bootstrap, V3 adapter/native host
 and bounded Responses consumer. The consumer ran inside the same container
 lifetime with a fixed in-process responder. The
-[new compatibility case](../internal/codexadapter/composition_canary_linux_test.go)
+[new compatibility case](../../internal/codexadapter/composition_canary_linux_test.go)
 reused the existing native command's independent exit/output/file checks;
 it did not rerun all earlier tool canaries or connect Core/service admission.
 
@@ -345,7 +347,7 @@ outer composition and cannot turn this result into a pass.
 ### Runtime diagnosis and passing scoped compatibility case
 
 Later on **2026-09-09**, a fixed source-free
-[syscall probe](../internal/codexadapter/testdata/namespace-probe/main.c) and the
+[syscall probe](../../internal/codexadapter/testdata/namespace-probe/main.c) and the
 attributed container's generated OCI policy established that Docker's applied
 seccomp filter rejected namespace clone flags and unshare. One container-local
 profile extended that captured policy with user/mount namespace clone, exact
@@ -355,7 +357,7 @@ for the fixture, not a production policy approval. See
 [Docker's per-container mechanism](https://docs.docker.com/engine/security/seccomp/).
 
 The **08:37 UTC** composed trial then failed at UID mapping. A source-free
-[UID comparison](../internal/codexadapter/testdata/uid-map-probe/main.c) at
+[UID comparison](../../internal/codexadapter/testdata/uid-map-probe/main.c) at
 **08:48 UTC**, under identical seccomp, NNP=1 and empty capabilities, observed
 UID 0 mapping rejected and UID 1000 mapping accepted. This supports the
 [kernel's parent-UID-zero CAP_SETFCAP rule](https://man7.org/linux/man-pages/man7/user_namespaces.7.html).
@@ -363,7 +365,7 @@ Merely changing Docker's user changes the underlying host identity and conflicts
 with owner-only credential binds and the existing receiver's same-owner check.
 
 At **09:04 UTC**, the same composed case **passed** with that local seccomp
-profile and a fixed, RO [UID setup fixture](../internal/codexadapter/testdata/uid-setup/main.c)
+profile and a fixed, RO [UID setup fixture](../../internal/codexadapter/testdata/uid-setup/main.c)
 before the unchanged bootstrap. Its only initial capability was CAP_SETFCAP
 inside the rootless container namespace. It mapped the same host owner to
 nonzero inner UID/GID 1000, denied setgroups, and dropped all capabilities
@@ -410,15 +412,15 @@ are retained. A still earlier attempt stopped in read-only image metadata
 preflight before creating any container; its optional-field lookup error is
 also retained.
 
-The [opaque handoff](../internal/credentialsource/handoff.go) borrows the held
+The [opaque handoff](../../internal/credentialsource/handoff.go) borrows the held
 source and binds its Run, manifest fingerprint and complete local Binding.
 Copies share one Create claim, one receiver observation and revocation state.
 It exposes no path, descriptor, token or held-source Close. Credential Runs
-require the optional [runtime consumer](../internal/sandboxcontroller/types.go);
+require the optional [runtime consumer](../../internal/sandboxcontroller/types.go);
 missing support fails closed without ordinary Create fallback. Ambiguous Create
 retains the existing intent/recovery rules and cannot acquire another permit.
 
-Before returning HRP pipes, the [Docker consumer](../internal/dockerruntime/credential_linux_amd64.go)
+Before returning HRP pipes, the [Docker consumer](../../internal/dockerruntime/credential_linux_amd64.go)
 compares the local Unix peer and PID namespace, exact managed container/init
 identity, applied mounts/security policy, mounted native object and enrolled
 source. It independently requires host UID/GID preservation, inner UID/GID
@@ -428,7 +430,7 @@ verification error, partial permit or cancellation cannot authorize a retry.
 This assumes an operator-owned local daemon/CLI and supported native-ext4/proc
 visibility; an unknown process view is not silently accepted.
 
-The [tagged constructor](../internal/dockerruntime/synthetic_v3_linux_amd64.go)
+The [tagged constructor](../../internal/dockerruntime/synthetic_v3_linux_amd64.go)
 is absent from normal builds. It pins the manifest, full source locator,
 fixed artifact digests, applied seccomp and UID startup template into an
 explicitly synthetic base authority. The service composes its enrolled source
@@ -436,7 +438,7 @@ proof/scope into the durable target pin. Inventory is scoped by the synthetic
 pin, so this fixture cannot sweep another runtime inventory. Normal sandboxd
 configuration still accepts only locked-down mocks.
 
-The [integration case](../internal/sandboxcontroller/credential_integration_linux_test.go)
+The [integration case](../../internal/sandboxcontroller/credential_integration_linux_test.go)
 uses the real service, controller, Docker adapter and existing HRP bridge.
 Exact receipt replay produced only one Create and Attach. The existing native
 command witness returned exit 17 and exact stdout/stderr, wrote a nonce receipt
@@ -458,7 +460,7 @@ integrated failure matrix.
 ## Core ingress and focused native fault witnesses
 
 On **2026-09-09 10:53–10:56 UTC**, three fresh fixtures passed the
-[Core/native integration](../internal/sandboxcontroller/core_integration_linux_test.go).
+[Core/native integration](../../internal/sandboxcontroller/core_integration_linux_test.go).
 The synthetic Connector client uses the real strict HTTP/Unix transport; the
 compiled exact Binding determines the credential enrollment scope. Actual
 Core storage/dispatch calls the execution HTTP/Unix endpoint, which invokes the
@@ -512,7 +514,7 @@ credential, upstream provider, image acquisition or deployment was changed.
 ## Native owner crash and recovery witnesses
 
 On **2026-09-09 11:32–11:35 UTC**, two fresh rootless fixtures passed the
-[tagged recovery integration](../internal/sandboxcontroller/core_recovery_integration_linux_test.go)
+[tagged recovery integration](../../internal/sandboxcontroller/core_recovery_integration_linux_test.go)
 with the host race detector. Core and its Connector remain alive while a
 separate controller process owns the execution socket, sandbox database and
 actual persistent process lock. Each case kills that exact owner with SIGKILL,
@@ -560,7 +562,7 @@ original dates and scope.
 ## Deadline and resistant descendant witnesses
 
 On **2026-09-09 UTC**, the
-[tagged termination integration](../internal/sandboxcontroller/core_termination_integration_linux_test.go)
+[tagged termination integration](../../internal/sandboxcontroller/core_termination_integration_linux_test.go)
 passed two focused cases through the same actual Connector/Core/execution Unix
 HTTP path, synthetic enrollment, controller and rootless Docker boundary. Each
 created/attached one container. The host test ran with the race detector.
@@ -579,13 +581,13 @@ event/completion replay and further polling produced no additional delivery.
 All attempted containers were absent afterward, including failed attempts.
 
 The resistant case uses a separately pinned
-[adversarial HRP Runner](../internal/sandboxcontroller/testdata/resistant-runner/main_linux.go),
+[adversarial HRP Runner](../../internal/sandboxcontroller/testdata/resistant-runner/main_linux.go),
 not a Codex launcher. It verifies generic outer containment of that process
 shape; it does not establish native tool-launcher behavior for every descendant
 shape. Forced termination occurred inside Docker Stop; the controller's separate
 Kill fallback was not exercised. The native deadline case uses the existing
 tool/package and a
-[fixed deadline consumer](../internal/codexadapter/deadline_runner_linux_test.go).
+[fixed deadline consumer](../../internal/codexadapter/deadline_runner_linux_test.go).
 It emits one unfinished synthetic message with bounded whitespace deltas;
 there is no additional tool dispatch or completed model answer. Existing
 request, idle, stream and execution limits stay unchanged.
@@ -608,23 +610,23 @@ provider behavior and deployed service/Discord acceptance.
 ## Permanent credential admission feedback
 
 At **2026-09-09 20:28 UTC**, the
-[service/HTTP/Core integration](../internal/agentdispatch/credential_integration_test.go)
+[service/HTTP/Core integration](../../internal/agentdispatch/credential_integration_test.go)
 passed revoked-generation and wrong-scope admission using synthetic enrollment,
 the actual peer-checked Unix HTTP transport and two real SQLite stores. The
-[service](../internal/sandboxservice/service.go) now returns the closed HTTP 403
+[service](../../internal/sandboxservice/service.go) now returns the closed HTTP 403
 `policy_denied` code. Core confirms the exact Run is absent and immediately
 persists its existing policy-denied failure, with one fixed scoped outbox row:
 “Run failed: execution was denied by policy.” No deadline advance is needed.
 Ingress replay, further dispatch and polling add no Start or delivery; independent
 readback finds no rejected sandbox Run, credential occupancy or workspace lock.
 
-The [observation guards](../internal/agentdispatch/engine_test.go) preserve an
+The [observation guards](../../internal/agentdispatch/engine_test.go) preserve an
 existing accepted/running Run or its published result; unavailable or denied
 GetRun cannot authorize terminal publication. Internal, unavailable, workspace
 busy and unknown Start errors remain retryable. The
-[authority regression](../internal/sandboxservice/authority_test.go) preserves
+[authority regression](../../internal/sandboxservice/authority_test.go) preserves
 the original admitted receipt after revocation and service reconstruction.
-The [wire check](../internal/executionhttp/handler_test.go) exposes no cause,
+The [wire check](../../internal/executionhttp/handler_test.go) exposes no cause,
 source identity, credential path or generation detail.
 
 This correction changes admission feedback, not authority, cleanup, media or

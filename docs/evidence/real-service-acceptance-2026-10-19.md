@@ -12,9 +12,9 @@ one container, with correlated create, start, exit and removal events.
 
 Final review accepted the credential-isolated messaging milestone (`M1`),
 including its reusable-provider-credential condition (`CRED-01`), **only for the
-[Codex profile v4](codex-profile-v4.md), exact artifacts below and tested
+[Codex profile v4](../codex-profile-v4.md), exact artifacts below and tested
 deployment**, combining the real result with the separately scoped mechanism
-and failure evidence. The [roadmap](milestones.md#credential-isolated-messaging)
+and failure evidence. The [roadmap](../milestones.md#credential-isolated-messaging)
 defines those criteria. Supported installation, a maintainable personal pilot
 and production activation remain separate goals. Neither this result nor a
 source merge enables another target.
@@ -54,8 +54,8 @@ enrollment support accepted natural renewal and persisted authentication under
 that assumption. A timestamp or formatting change alone would not pass.
 
 This interpretation also depends on the unchanged
-[native acceptance and commit path](../internal/codexprovider/owner_native_linux_amd64.go)
-and [refresh validation](../internal/codexprovider/owner_refresh_linux.go): accepted
+[native acceptance and commit path](../../internal/codexprovider/owner_native_linux_amd64.go)
+and [refresh validation](../../internal/codexprovider/owner_refresh_linux.go): accepted
 native state must satisfy the refresh contract before the Owner persists it.
 It is a qualified inference from behavior and the trusted implementation,
 rather than a packet trace of the provider's authentication exchange. The local
@@ -90,7 +90,7 @@ bind the new hashes and validate the affected boundaries.
 The separate **October 6** native cases retain their original, bounded scopes:
 inference authentication rejection and renewal, catalog rejection, cancellation
 during recovery, helper loss, and Owner crash/restart on the same database.
-The [profile record](codex-profile-v4.md#remaining-acceptance) preserves those
+The [profile record](../codex-profile-v4.md#remaining-acceptance) preserves those
 results and failures. Current production Owner sources matched their recorded
 production-source closure, and twelve shared native/client-package artifacts
 matched the new deployment. The composed test Owners were case-specific test

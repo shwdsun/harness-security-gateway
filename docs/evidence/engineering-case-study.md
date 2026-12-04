@@ -6,13 +6,13 @@ Harness Security Gateway is an independently developed, single-user gateway
 for requesting coding work through private messaging. Its first intended path
 is Discord to one immutable Codex target. This case study explains the design
 judgment and verification work behind that practical goal. It does not change
-the [product scope](positioning.md) or introduce an agent platform.
+the [product scope](../positioning.md) or introduce an agent platform.
 
 For a quick review:
 
 - **Engineering reviewers:** follow the decisions below into the linked code
-  and regression tests, then inspect the [security witness](../demo/security/main.go).
-- **Research reviewers:** inspect the [recovery experiment](../formal/recovery/README.md)
+  and regression tests, then inspect the [security witness](../../demo/security/main.go).
+- **Research reviewers:** inspect the [recovery experiment](../../formal/recovery/README.md)
   and its assumptions before considering the proposed questions below.
 - **Readers assessing AI-assisted work:** examine who owns acceptance, what
   evidence can contradict a model, and which outcomes remain unmeasured.
@@ -28,9 +28,9 @@ Go 1.26.10 rebuilds to a fresh real task, reply and cleanup. A separate earlier
 Go 1.26.9 task remains dated evidence after current CI exposed a missed security
 patch floor. Neither observed a new credential refresh; the earlier renewal
 inference keeps its date and scope.
-[Implementation status](implementation-status.md)
-and the [credential-isolated messaging criteria](milestones.md#credential-isolated-messaging)
-govern those claims. [Core concepts](concepts.md) define task records (`Run`),
+[Implementation status](../implementation-status.md)
+and the [credential-isolated messaging criteria](../milestones.md#credential-isolated-messaging)
+govern those claims. [Core concepts](../concepts.md) define task records (`Run`),
 authorization rules (`Binding`) and execution targets before the code mappings below.
 
 ## Decisions that can be inspected
@@ -38,21 +38,21 @@ authorization rules (`Binding`) and execution targets before the code mappings b
 The central design question is how an untrusted request can trigger useful
 execution without choosing its authority. The answer combines small interfaces,
 explicit ownership and durable state; it does not depend on a model refusing
-every hostile instruction. The [design principles](design-principles.md) explain
-the tradeoffs, and [architecture](architecture.md) identifies their owners.
+every hostile instruction. The [design principles](../design-principles.md) explain
+the tradeoffs, and [architecture](../architecture.md) identifies their owners.
 
 | Decision and reason | Inspectable mechanism and falsifier |
 | --- | --- |
-| Keep execution configuration out of message admission. This reduces the choices that downstream components must safely interpret. | [Inbound types](../internal/connectorwire/types.go) and [strict-decoding tests](../internal/connectorwire/connectorwire_test.go) reject unknown fields and malformed unions. The [security witness](../demo/security/main.go) checks injected target fields and confirms that the recognized but unsupported `select_target` action creates no Run. |
-| Authorize an exact identity relationship. Independent actor and conversation allowlists could accidentally authorize their cross-product. | [`Endpoint.Authorize`](../internal/agentpolicy/policy.go) looks up the actor/conversation pair within a Connector-bound endpoint. [`TestExactBindingAuthorizationRejectsCartesianProduct`](../internal/agentpolicy/policy_test.go) checks mismatches; configuration-snapshot tests check later mutation. |
-| Preserve the admission decision across redelivery. A retry should not manufacture another authorization. | [`IngestTextRun`](../internal/corestore/runs.go) commits the Run and receipt together. [`TestInboundDedupeCreatesExactlyOneQueuedRun`](../internal/corestore/corestore_test.go) checks duplicate identity, conflicting payloads and row counts. |
-| Derive reply scope from the accepted Run. Output content should not select a new recipient. | The [outbox](../internal/corestore/outbox.go) joins each delivery to its Run; [`TestRunDerivedDeliveryAPIHasNoDestinationAuthority`](../internal/corestore/corestore_test.go) pins the input to ID and text. This is a Core destination-authority claim, not proof of platform delivery. |
-| Reconcile uncertain execution before releasing ownership. An absent observation can precede a late container creation. | [`reconcileRun`](../internal/sandboxcontroller/reconcile.go) follows stored identity and cleanup state. The [recovery pilot tests](../internal/sandboxcontroller/recovery_pilot_test.go) inject late materialization and response loss and check that recovery does not issue another Create. |
+| Keep execution configuration out of message admission. This reduces the choices that downstream components must safely interpret. | [Inbound types](../../internal/connectorwire/types.go) and [strict-decoding tests](../../internal/connectorwire/connectorwire_test.go) reject unknown fields and malformed unions. The [security witness](../../demo/security/main.go) checks injected target fields and confirms that the recognized but unsupported `select_target` action creates no Run. |
+| Authorize an exact identity relationship. Independent actor and conversation allowlists could accidentally authorize their cross-product. | [`Endpoint.Authorize`](../../internal/agentpolicy/policy.go) looks up the actor/conversation pair within a Connector-bound endpoint. [`TestExactBindingAuthorizationRejectsCartesianProduct`](../../internal/agentpolicy/policy_test.go) checks mismatches; configuration-snapshot tests check later mutation. |
+| Preserve the admission decision across redelivery. A retry should not manufacture another authorization. | [`IngestTextRun`](../../internal/corestore/runs.go) commits the Run and receipt together. [`TestInboundDedupeCreatesExactlyOneQueuedRun`](../../internal/corestore/corestore_test.go) checks duplicate identity, conflicting payloads and row counts. |
+| Derive reply scope from the accepted Run. Output content should not select a new recipient. | The [outbox](../../internal/corestore/outbox.go) joins each delivery to its Run; [`TestRunDerivedDeliveryAPIHasNoDestinationAuthority`](../../internal/corestore/corestore_test.go) pins the input to ID and text. This is a Core destination-authority claim, not proof of platform delivery. |
+| Reconcile uncertain execution before releasing ownership. An absent observation can precede a late container creation. | [`reconcileRun`](../../internal/sandboxcontroller/reconcile.go) follows stored identity and cleanup state. The [recovery pilot tests](../../internal/sandboxcontroller/recovery_pilot_test.go) inject late materialization and response loss and check that recovery does not issue another Create. |
 
 These choices intentionally trade flexibility for a smaller authority surface.
 Harness reasoning and context management stay behind the Runner boundary;
 adding another planner or dynamic plugin selector would add obligations outside
-the current product need. The [access-control contract](access-control.md)
+the current product need. The [access-control contract](../access-control.md)
 also states residuals: a compromised Connector can forge events within its
 configured Bindings, and the local operator remains the trust root.
 
@@ -62,7 +62,7 @@ The offline witness is a compact entry point: `make demo-security` exercises
 production decoding, policy, service and Core SQLite code with synthetic input.
 It kills the admitting child process after acknowledgment, reopens the database,
 checks the original Run, and rejects a changed payload under the retained event
-ID. Its [regression](../demo/security/main_test.go) checks the five reported
+ID. Its [regression](../../demo/security/main_test.go) checks the five reported
 properties. No network, provider credential or container is needed.
 
 This demonstrates narrow admission and persistence behavior. Replay identity
@@ -73,8 +73,8 @@ Those require their own observations and remain subject to the current gates.
 
 The formal recovery pilot asks whether completion or workspace release can
 occur while an uncertain Create can still materialize, or a runtime remains.
-Its [Z3 checker](../formal/recovery/check.py) checks an inductive invariant in
-a one-Run abstraction. The [Go tests](../internal/sandboxcontroller/recovery_pilot_test.go)
+Its [Z3 checker](../../formal/recovery/check.py) checks an inductive invariant in
+a one-Run abstraction. The [Go tests](../../internal/sandboxcontroller/recovery_pilot_test.go)
 replay model traces through actual recovery code and SQLite, alongside a seeded
 property-test baseline; the external runtime is fake.
 
@@ -84,16 +84,16 @@ a proof that Go refines the model. Atomic storage, serialized recovery, exact
 cleanup and one-shot materialization are explicit assumptions. Initial dispatch,
 credentials and real containers are outside the pilot. Its separate Create-count
 test must not be credited to the abstract invariant proof. See the
-[mapping, negative controls and comparison protocol](../formal/recovery/README.md).
+[mapping, negative controls and comparison protocol](../../formal/recovery/README.md).
 
 ## AI assistance and individual accountability
 
 The project is developed by an individual with AI assistance. The
-[repository contract](../AGENTS.md) assigns scope, security claims and release
+[repository contract](../../AGENTS.md) assigns scope, security claims and release
 decisions to the human maintainer. Models assist with research, candidate
 designs, implementation and adversarial review; they do not supply acceptance
 authority. This division is part of the
-[engineering practice](design-principles.md#engineering-practice).
+[engineering practice](../design-principles.md#engineering-practice).
 
 A useful review record connects a proposed finding to a code path, a
 counterexample or test, an adjudication, and any remaining limitation. Agreement
@@ -106,8 +106,8 @@ counterexamples showed a bot credential following an HTTP redirect, an incomplet
 multi-part reply being acknowledged as delivered, and Unicode corruption at a
 byte cutoff. Review also exposed lost outbound rate-limit pacing and a misleading
 delivery counter. The accepted changes are checked by
-[response-boundary regressions](../internal/discordconnector/response_boundaries_test.go)
-and [durable-progress/restart regressions](../internal/discordconnector/delivery_progress_test.go).
+[response-boundary regressions](../../internal/discordconnector/response_boundaries_test.go)
+and [durable-progress/restart regressions](../../internal/discordconnector/delivery_progress_test.go).
 These findings demonstrate useful review work on this change; they do not
 establish a general defect-detection rate or absence of other defects.
 

@@ -2,17 +2,17 @@
 
 > Historical record preserved on 2026-10-08. Entries below retain their
 > original dates and scope. Old readiness, next-step and merge statements
-> describe their original context; use [the current summary](implementation-status.md)
-> for current capability or delivery decisions. [Concepts and identifiers](concepts.md)
+> describe their original context; use [the current summary](../implementation-status.md)
+> for current capability or delivery decisions. [Concepts and identifiers](../concepts.md)
 > explain the reference labels used here.
 
 ## Pre-alpha integration review and Connector corrections — 2026-10-08
 
 The maintainer requested careful review, tests and main integration as a usable
 development baseline and an engineering/research case study. The
-[source integration decision](milestones.md#source-integration-decision--2026-10-08)
+[source integration decision](../milestones.md#source-integration-decision--2026-10-08)
 separates this from CRED-01/M1 acceptance and production activation. The
-[case study](engineering-case-study.md) maps design choices to code and tests,
+[case study](../evidence/engineering-case-study.md) maps design choices to code and tests,
 records AI-assisted development accountability and identifies falsifiable
 questions informed by dated July–October primary research.
 
@@ -64,7 +64,7 @@ refresh and private Discord task/reply completion remain unobserved for V4.
 CRED-01/M1 and main integration are incomplete; no production activation follows.
 Retain the failure without reopening its closed authority, replaying enrollment
 or reducing the
-[M1 acceptance boundary](milestones.md#m1-what-completion-means).
+[M1 acceptance boundary](../milestones.md#m1-what-completion-means).
 
 ## V4 consolidation reviewed; real acceptance remains open — 2026-10-07
 
@@ -509,12 +509,12 @@ checked the two tests and their narrower evidence boundaries.
 
 Actual root-controlled service startup, kernel bootstrap receiver, independent
 owner/Runner native HRP/tool/recovery/secrecy composition and bounded real-path
-acceptance remain open. See [V4 remaining acceptance](codex-profile-v4.md#remaining-acceptance).
+acceptance remain open. See [V4 remaining acceptance](../codex-profile-v4.md#remaining-acceptance).
 CRED-01/M1 remain blocked; no merge or activation follows from these positives.
 
 ## Isolated runtime/profile wiring candidate — 2026-10-01
 
-The opt-in [V4 candidate](codex-profile-v4.md) now connects the controller's
+The opt-in [V4 candidate](../codex-profile-v4.md) now connects the controller's
 original HeldSource owner borrow to the provider/native consumer. Exact one-use
 Claim is shared by copies; there is no mount fallback. Provider ownership is
 registered before native preparation, which completes before external Create.
@@ -737,7 +737,7 @@ complete adversarial coverage, long-running operation or production acceptance.
 
 The proposed next merge milestone is **M1: credential-isolated private path**,
 including the affected native/real-path acceptance, final review and CI; see
-[milestones](milestones.md) and the [CRED-01 candidate](credential-isolation-plan.md).
+[milestones](../milestones.md) and the [CRED-01 candidate](credential-isolation-plan.md).
 No isolation implementation or profile reclassification has occurred. The dated
 observations and older capability summaries below retain their original scopes;
 statements that the Discord Connector is absent, that only one message has ever
@@ -862,7 +862,7 @@ second after stopping it, so the owner raced past the gap; that attempt is
 retained as an invalid test rather than a pass. Boot activation remains a
 deliberate non-goal for now.
 
-A recurring [log audit](../internal/logaudit/doc.go) then pinned what those
+A recurring [log audit](../../internal/logaudit/doc.go) then pinned what those
 services may write. The deployed commands' entire diagnostic surface is six
 reviewed strings; denied message text reaches neither an error, nor the line a
 Connector would log, nor Core's retained input; and the Connector's bot token
@@ -874,7 +874,7 @@ boundary. Operator-facing fatal errors still name configuration paths and
 internal failure points by design, and journald retention and permissions
 remain host policy.
 
-The [private Discord Connector](discord-connector.md) is now implemented as
+The [private Discord Connector](../discord-connector.md) is now implemented as
 code: one platform account, one allowlisted channel, no listening port, a
 durable ingress cursor with bounded catch-up, self/bot/webhook filtering and
 closed delivery-failure classification. It polls the platform's REST API rather
@@ -894,7 +894,7 @@ No bot token, live channel, Connector deployment identity or real platform
 request is part of that evidence, and the adversarial private-Discord cases,
 the deny audit and the bake-off remain open.
 
-The [native identity witness](../internal/localhttp/testdata/identity-witness/README.md)
+The [native identity witness](../../internal/localhttp/testdata/identity-witness/README.md)
 passed at **04:29 UTC on 2026-09-11**. Distinct kernel UIDs inside one offline
 rootless container exercised the production Unix listener/client: both intended
 edges succeeded, wrong-edge groups were denied, and an outsider with both IPC
@@ -913,7 +913,7 @@ or security policy change occurred. This closes the isolated Linux identity
 layout witness, not host service provisioning, runtime ownership, credential
 transition or activation.
 
-The [offline deployment preparation](../deploy/codex/README.md) adds fixed-input
+The [offline deployment preparation](../../deploy/codex/README.md) adds fixed-input
 assembly, a source/artifact manifest and inactive service identity/configuration
 templates. Both daemon startup paths now support pre-provisioned `02710` socket
 parents for a distinct configured peer UID; private storage remains `0700`.
@@ -1209,7 +1209,7 @@ only represented in code, and what remains work in progress.
   path; `sandboxd/v2` still rejects v2. Schema v9 durably distinguishes no state
   from missing ownership, and only persistent state receives a mount. A fixed
   new-only mock artifact is tested as a real child process. See
-  [Target manifests](target-manifest.md).
+  [Target manifests](../target-manifest.md).
 - The Docker runtime adapter emits fixed `argv`, uses rootless-runtime
   attestation, and never exposes the runtime socket to the Runner.
 - A durable create intent precedes the external create. If the result is
@@ -1232,7 +1232,7 @@ only represented in code, and what remains work in progress.
   transactions; the 2026-09-10 canary separately enrolled one dedicated real
   source. Historical targets remain credential-free; candidate checking,
   executable configuration and the Docker profile gate gain no new authority.
-  See [credential source lifecycle](credential-source-lifecycle.md) for the
+  See [credential source lifecycle](../credential-source-lifecycle.md) for the
   implemented ordering and remaining physical-source/refresh requirements.
 - Schema v11 stores proof in the immutable generation row. Source ownership,
   generation and proof register in one transaction; read-back and replay retain
@@ -1283,7 +1283,7 @@ only represented in code, and what remains work in progress.
   same bindings; one ordinary-service Run with the dedicated real source passed
   on 2026-09-11. It adds a completion/cleanup witness, not the entire physical
   fault matrix. Earlier real-source observations retain their limited scope.
-- The [credential enrollment contract](credential-source-enrollment.md) selects
+- The [credential enrollment contract](../credential-source-enrollment.md) selects
   native-ext4 UUID/export-handle identity, immutable object/locator proof and
   conservative retirement after interrupted credential Runs. The isolated
   CaptureProof/VerifyProof adapter now implements digest collection/comparison,
@@ -1456,7 +1456,7 @@ validate auth, prevent races or supply executable mediation content. See
 
 ## Open gates
 
-The [content evolution and verification contract](content-evolution-and-verification.md)
+The [content evolution and verification contract](../content-evolution-and-verification.md)
 was adopted on 2026-09-09. It defines typed-content extension boundaries and
 change-specific evidence reuse; current protocols remain text-only and no media
 implementation or real-target gate is completed by that decision.
@@ -1553,7 +1553,7 @@ and the next start retired no credential generation; and with the runtime
 stopped the owner refused to serve, exiting non-zero at rootless attestation
 without leaving a socket behind. The third item's adversarial demonstration
 remains open; the log-redaction audit is recorded above. The offline
-[native identity witness](../internal/localhttp/testdata/identity-witness/README.md)
+[native identity witness](../../internal/localhttp/testdata/identity-witness/README.md)
 covers only its own synthetic container.
 
 ### Real Codex target
@@ -1588,7 +1588,7 @@ a platform credential before the remaining target/deployment checks.
   another platform.
 
 The first three items are implemented and offline-tested in
-[the Connector](discord-connector.md): snowflake-derived refs with stable event
+[the Connector](../discord-connector.md): snowflake-derived refs with stable event
 IDs, a bot token held only in its own domain, a private cursor advanced only
 behind Core's durable acknowledgement, bounded catch-up, self/bot/webhook
 filtering, and lease completion including duplicate-send suppression. The

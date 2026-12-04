@@ -1,5 +1,7 @@
 # Fixed provider channel and owner lifetime
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Design selected **2026-09-09 UTC**. The **2026-09-10**
 [runtime-owned canary](codex-provider-canary.md) now adds controller lifetime
 integration, verified socket/CA bootstrap, fixed upstream dialing and a separate
@@ -44,7 +46,7 @@ neither witness establishes general credential confidentiality.
 
 ## Implemented relay boundary
 
-[`providerrelay`](../internal/providerrelay/relay_linux.go) is a Linux component
+[`providerrelay`](../../internal/providerrelay/relay_linux.go) is a Linux component
 with trusted construction inputs: one existing socket, one concrete expected
 peer UID and one deadline-bearing Run context. No normal executable uses it yet.
 It does not read credentials, terminate TLS, parse HTTP, dial IP destinations,
@@ -89,7 +91,7 @@ occupancy, clean the old runtime and never reopen its endpoint. A stale socket
 pathname is evidence, not a resume capability. New Runs get distinct endpoint
 objects. The canary now adds these hooks and extends its cleanup witness; container
 absence alone cannot prove cleanup of a live owner-side endpoint. The
-[updated formal mapping](../formal/recovery/README.md#runtime-owner-resources-2026-09-10)
+[updated formal mapping](../../formal/recovery/README.md#runtime-owner-resources-2026-09-10)
 records this stronger implementation obligation without claiming the mock
 model proves endpoint quiescence.
 
@@ -98,7 +100,7 @@ model proves endpoint quiescence.
 The component tests cover pinned-object dialing despite pathname replacement,
 refusal after the original owner disappears, concurrent/total/byte limits,
 connect-time UID comparison, context deadline and concurrent joined close.
-The [HTTPS composition](../internal/codexadapter/provider_relay_linux_test.go)
+The [HTTPS composition](../../internal/codexadapter/provider_relay_linux_test.go)
 uses the existing strict operation fixture and Responses Gate over an actual
 Unix listener and TLS connection: synthetic refresh and inference succeed;
 changed effort is rejected before responder dispatch. A separate test kills
@@ -116,7 +118,7 @@ the failed attempts remain failures.
 
 ## Offline native channel acceptance
 
-The [fixed native fixture](../internal/codexadapter/provider_native_linux_test.go)
+The [fixed native fixture](../../internal/codexadapter/provider_native_linux_test.go)
 passed completion at **2026-09-09 23:58 UTC** and owner loss at
 **23:58–23:59 UTC**. One host test process owns the Unix listener, TLS keys,
 strict operation fixture and Responses Gate. One network-none container uses

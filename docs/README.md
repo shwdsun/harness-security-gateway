@@ -1,72 +1,69 @@
 # Documentation guide
 
-Start with the [product overview](../README.md). This index organizes purpose,
-operation, technical contracts and dated evidence. The [core concepts](concepts.md)
-define names before specialist details use them.
+Start with the [product overview](../README.md) for HSG's purpose and quickstart,
+then use [core concepts](concepts.md) for the exact terminology (`Binding`,
+`Run`, `TargetRevision`, Runner, and reference IDs).
 
-## Understand the product
+## Three-tier documentation structure
 
-| Document | Question it answers |
+| Tier | Purpose | Index |
+| --- | --- | --- |
+| `docs/` | Active product overviews, design laws, architecture, wire/state protocols, and operational guides | This guide |
+| `docs/evidence/` | Dated real-service acceptance/verification reports, engineering case study, comparison protocol, and drift ledger | [Evidence index](evidence/README.md) |
+| `docs/archive/` | Chronological development logs and superseded Codex v1–v3 profiles and early experiments preserved for provenance | [Archive index](archive/README.md) |
+
+## Single Source of Truth (SSOT)
+
+- **Code and evidence outrank prose:** Go source, deterministic tests, and recorded evidence govern over prose on conflict.
+- **Current readiness and support boundaries:** [implementation-status.md](implementation-status.md) is the SSOT for runnable workflows, current capability status, dates, and support boundaries; other active docs link to it instead of duplicating status summaries.
+- **Active contracts and vocabulary:** Active normative docs in `docs/` ([design-principles.md](design-principles.md), [architecture.md](architecture.md), [access-control.md](access-control.md), [connector-protocol.md](connector-protocol.md), [runner-protocol.md](runner-protocol.md), [target-manifest.md](target-manifest.md), [codex-profile-v4.md](codex-profile-v4.md), and deployment/credential specs) own current design and wire/state contracts; [concepts.md](concepts.md) owns terminology and reference IDs; [milestones.md](milestones.md) owns delivery goals.
+- **Evidence vs. archive updates:** Dated reports in `docs/evidence/` apply strictly to their named baselines; historical logs and superseded v1–v3 contracts belong in `docs/archive/`. When a baseline changes, update [implementation-status.md](implementation-status.md) and add a new dated report in `docs/evidence/` rather than rewriting old snapshots or appending chronological logs to active specs.
+
+## Product overview and roadmap
+
+| Document | Focus |
 | --- | --- |
-| [Product scope](positioning.md) | Who is this for, what is the first workflow, and what is outside scope? |
-| [Core concepts](concepts.md) | What are a task, rule, target, Runner and harness? What do technical IDs mean? |
-| [Current implementation status](implementation-status.md) | What can I run, what is implemented, and what needs acceptance? |
-| [Delivery roadmap](milestones.md) | What outcomes are needed before a useful personal release? |
-| [Engineering case study](engineering-case-study.md) | How do decisions map to code, verification and AI-assisted practice? |
+| [Product scope](positioning.md) | Target user, first private Discord-to-Codex workflow, frozen non-goals, and competitive gate |
+| [Core concepts](concepts.md) | Vocabulary (`Binding`, `Run`, `TargetRevision`, Runner), lifetimes, version domains, and [reference identifiers](concepts.md#planning-test-and-design-identifiers) |
+| [Current implementation status](implementation-status.md) | Canonical readiness snapshot, runnable workflows, implemented boundaries, credential-isolation state, and dated summary |
+| [Delivery roadmap](milestones.md) | Delivery goals (`M0`–`M3`), credential-isolated messaging criteria, pilot requirements, and engineering workflow |
 
-## Run the local examples
+## Design, architecture, and protocols
 
-| Document | Scope |
+| Document | Focus |
 | --- | --- |
-| [Deployment paths and artifacts](deployment.md) | Supported examples, experimental paths, placement and acquisition rules |
-| [Local mock runbook](runbook.md) | Advanced container-based simulation with explicit prerequisites |
-| [Discord connector](discord-connector.md) | Implemented platform behavior and configuration contract; not a turnkey deployment guide |
+| [Design principles](design-principles.md) | Core design laws separating identity, intent, and authority from model behavior |
+| [First principles](first-principles.md) | Axioms (`A0`–`A5`), forced consequences (`F1`–`F11`), explicit falsifiers, and where derivation stops |
+| [Architecture](architecture.md) | Component ownership, trust domains, lifecycle boundaries, persistence, and concurrency across `agentd`, `sandboxd`, Connector, and Runner |
+| [Codebase map](codebase-map.md) | Binary entry points (`cmd/`) and `internal/` package layout |
+| [Access control](access-control.md) | Exact Binding Authorization (EBA) model, Linux peer-credential boundary, replay/eviction bounds, and falsification cases |
+| [Connector protocol v1](connector-protocol.md) | Dedicated Unix socket (`SO_PEERCRED`) boundary and strict HTTP/JSON operations between Connector and `agentd` |
+| [Harness Runner Protocol v1 (HRP/1)](runner-protocol.md) | Stdin/stdout JSON Lines contract between `sandboxd` and ephemeral Runners, plus default-build disabled Codex conformance |
+| [Target manifests and Runner state](target-manifest.md) | Local `TargetManifest` v1/v2 schemas, closed `runner_state` (`none` vs `persistent`), and canonical fingerprint domains |
 
-`make demo-security` is the smaller offline starting point. Experiments requiring
-real credentials or external services have separate prerequisites and
-authorization; their documentation does not enable them.
+## Operations, connectors, and change verification
 
-## Review the technical contracts
-
-| Topic | Documents |
+| Document | Focus |
 | --- | --- |
-| Design rationale | [Design principles](design-principles.md), [first principles](first-principles.md), [decision-to-code traceability](drift-ledger.md) |
-| Ownership and authorization | [Architecture](architecture.md), [access control](access-control.md) |
-| Messages and execution | [Connector protocol](connector-protocol.md), [Runner protocol](runner-protocol.md), [target manifest](target-manifest.md) |
-| Credentials | [Isolation plan](credential-isolation-plan.md), [source lifecycle](credential-source-lifecycle.md), [enrollment](credential-source-enrollment.md) |
-| Change and verification | [Content evolution and verification scope](content-evolution-and-verification.md), [comparison test protocol](competitive-bakeoff.md), [formal recovery pilot](../formal/recovery/README.md) |
+| [Private Discord Connector v1](discord-connector.md) | REST-polling ingress, snowflake normalization, pre-Core filters, durable cursor/chunk receipts, and rate-limit pacing |
+| [Deployment and artifact lifecycle](deployment.md) | Runnable local paths (`make demo-security`, mock runbook), experimental paths, component placement, and artifact rules |
+| [Local mock runbook](runbook.md) | Step-by-step rootless Docker simulation workflow, configuration checks, and offline `hgwctl` utilities |
+| [Content evolution and verification scope](content-evolution-and-verification.md) | Change-impact matrix, evidence reuse rules, and extension boundaries for future content types |
+| [Contributing guide](../CONTRIBUTING.md) | Human contributor workflow, verification tiers, and PR red lines |
 
-Code/configuration names are exact in these documents. Test-case IDs and planning
-labels are reference keys, explained in [concepts](concepts.md#planning-test-and-design-identifiers).
+## Credential isolation and experimental Codex integration
 
-## Experimental Codex integration
+Read the [current credential boundary](implementation-status.md#credential-isolation)
+before evaluating or running experimental Codex paths.
 
-These profiles are experimental execution-contract revisions, not product
-releases. Read the [current credential boundary](implementation-status.md#credential-isolation)
-before selecting an earlier profile or a technical experiment.
+| Document | Focus |
+| --- | --- |
+| [Codex Profile v4 (isolated authentication)](codex-profile-v4.md) | Current experimental owner-only authentication/runtime contract (`credential-isolated-candidate`), per-Run provider auth and lifetime obligations, startup checks, and boundaries |
+| [Credential source lifecycle](credential-source-lifecycle.md) | Sandbox store occupancy, generation binding, one-way revocation, startup retirement, and Linux local held-file/`BorrowForOwner` contract |
+| [Credential source enrollment](credential-source-enrollment.md) | `linux-ext4-source/v1` filesystem UUID and opaque handle proofs, canonical digests, and atomic enrollment storage |
 
-- [Isolated-authentication profile](codex-profile-v4.md): current experimental
-  direction, with [Go 1.26.10 verification and the earlier October 21 result](real-service-verification-2026-10-21.md),
-  [October 19 acceptance and renewal inference](real-service-acceptance-2026-10-19.md),
-  and separately scoped native mechanism evidence.
-- [Earlier execution contracts](codex-profile-v1.md), [messaging behavior](codex-profile-v2.md)
-  and [native tool package](codex-profile-v3.md): earlier revisions and their limits.
-- [Fixed daemon startup](codex-daemon-startup.md), [provider experiment](codex-provider-canary.md)
-  and [candidate preflight](codex-candidate-preflight.md): bounded procedures and dated results.
-- [Provider operations](codex-provider-operations.md), [transport](codex-provider-transport.md)
-  and [control boundary](codex-control-boundary.md): technical subcontracts.
-- [Native execution](codex-exec-integration.md), [network experiment](codex-network-canary.md)
-  and [live-path plan](codex-live-path-plan.md): earlier integration records.
+## Evidence, formal pilot, and archive
 
-## Historical evidence and decisions
-
-Use these for provenance, not as instructions or current capability summaries:
-
-- [Implementation history](implementation-history.md): retained dated results,
-  failed attempts and the scope of earlier observations.
-- [Planning history](milestone-history.md): earlier delivery decisions and
-  progress notes, including subsequently superseded scheduling choices.
-- [September 10 checkpoint](checkpoint-2026-09-10.md): an earlier reflection.
-
-Current readiness belongs in [implementation status](implementation-status.md).
-Historical dates and artifact scope remain attached to their observations.
+- **[Evidence (`docs/evidence/README.md`)](evidence/README.md)** — Canonical index of dated real-service acceptance and verification reports, engineering case study, [comparison protocol](evidence/competitive-bakeoff.md) ([`bakeoff/cases.json`](../bakeoff/cases.json)), and drift ledger.
+- **[Formal recovery pilot](../formal/recovery/README.md)** — Active optional formal-methods experiment (`formalpilot` build tag) checking uncertain container creation recovery with a Z3 inductive invariant and Go trace replay.
+- **[Archive (`docs/archive/README.md`)](archive/README.md)** — Chronological implementation/planning logs, superseded Codex profiles v1–v3, and early canary/integration records preserved for historical provenance.

@@ -10,8 +10,11 @@ A TargetManifest is local operator-authored data, never a remote request.
 Accepting its syntax is not permission to execute it. Local `sandboxd/v2`
 configuration accepts only `harness-target/v1`. Explicit `sandboxd/v3`
 configuration also accepts v2 through the same registry, ownership store,
-controller, HRP bridge and Docker runtime. V2 execution is restricted to the
-built-in credential/network-free mock envelope; real providers remain disabled.
+controller, HRP bridge and Docker runtime. In default mock schemas
+(`sandboxd/v2` and `sandboxd/v3`), execution is restricted to the built-in
+credential/network-free mock envelope and real providers remain disabled;
+experimental Codex paths require the separate schemas and `codexintegration`
+build described below.
 
 ## Closed v2 state contract
 
@@ -124,7 +127,8 @@ credential source/generation/proof and independently approved exact scope under
 `harness-security-gateway.sandboxstore.credential-target/v1`. It preserves
 credential-free pins and performs the read and registration in one transaction.
 It does not turn the mock fingerprint or diagnostic candidate into complete
-real-provider authority; that provider content resolver remains absent.
+real-provider authority; that provider content resolver remains absent from the
+default mock resolver.
 
 Default sandboxd obtains each mock entry's base pin and state ownership from
 `sandboxconfig.ResolveTargetAuthority`, then sandboxservice registers the whole
@@ -137,11 +141,15 @@ the service derives workspace/auth from the manifest and hashes the exact scope
 before transactional enrollment comparison. Resolver failure never falls back
 to a legacy hook or diagnostic candidate.
 
-The explicit [fixed Codex daemon](codex-daemon-startup.md) uses
-`sandboxd/codex-v1` and a separate checked owner/artifact/provider factory. It
-supplies one no-state V3 target, its frozen credential binding and independent
-approved scope to the same registry/service/controller. Normal mock schemas
-cannot select it; no legacy fingerprint encoding or execution wire changes.
+The active experimental isolated Codex path uses
+[Codex Profile v4](codex-profile-v4.md) (`sandboxd/codex-isolated-v2`, built
+with `codexintegration`) with Owner-domain credential mediation; alongside it,
+the archived V3 [fixed Codex daemon](archive/codex-daemon-startup.md) record
+describes the earlier `sandboxd/codex-v1` credential-exposed wiring. Each uses a
+separate checked owner/artifact/provider factory to supply one no-state target,
+its frozen credential binding, and independent approved scope to the same
+registry/service/controller. Normal mock schemas cannot select either Codex
+schema; no legacy fingerprint encoding or execution wire changes.
 
 ## Mock artifact and evidence boundary
 
@@ -164,4 +172,7 @@ recovery under failed runtime cleanup. None still holds the workspace writer
 lock and withholds terminal output until cleanup is confirmed. These are local
 test results, not live Docker or provider-containment evidence. Connector,
 Core and HRP wire shapes are unchanged. Real image, credential, network,
-context and teardown gates remain in [Codex Profile v1](codex-profile-v1.md).
+context, and teardown gates and current experimental boundaries live in
+[Codex Profile v4](codex-profile-v4.md) and
+[implementation status](implementation-status.md) (superseding the archived
+[Codex Profile v1](archive/codex-profile-v1.md) candidate gates).

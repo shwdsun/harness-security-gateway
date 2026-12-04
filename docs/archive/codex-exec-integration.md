@@ -1,5 +1,7 @@
 # Codex exec integration fixture
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Status on **2026-09-08 23:21 UTC**: all five native integration cases passed
 in an offline disposable guest with an explicit, temporary bwrap compatibility
 profile. The guest wrapper separately reported an error; its result is retained

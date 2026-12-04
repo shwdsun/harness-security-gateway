@@ -17,9 +17,12 @@ produces a nonempty repository digest. The prepared BuildKit path may record a
 local `RepoDigest`; another engine may require an operator-controlled registry.
 Use `make demo-security` for the credential-free, Docker-free witness.
 
-The separate [fixed Codex startup guide](codex-daemon-startup.md) documents
-opt-in local development configuration and explicit credential enrollment.
-Its effects and evidence limits differ from this mock runbook.
+The archived V3 [fixed Codex startup guide](archive/codex-daemon-startup.md)
+documents an earlier opt-in local development configuration and explicit
+credential enrollment. Its effects and evidence limits differ from this mock
+runbook; see [Codex Profile v4](codex-profile-v4.md) and
+[implementation status](implementation-status.md) for the current isolated
+experimental path.
 
 The example configuration documents target `project-mock` and session mode
 `opaque_resume`. Its `project-mock-unset` revision and all-zero image digest are
@@ -231,14 +234,19 @@ safe ownership check.
 
 ## Offline Codex candidate check
 
-`hgwctl codex check -config FILE` validates a closed local candidate and
-reports the remaining execution blockers. It does not start Codex, load Core
-state or require a stopped daemon. Metadata inspection is opt-in with
-`-inspect`; auth-file bytes are never read. Valid configuration exits **3**,
-not 0, because there is no approved executable Codex target. See the
-[candidate preflight guide](codex-candidate-preflight.md) for the example,
-file permissions, exact schema, exit codes and evidence limits. Do not pass
-the candidate file to `sandboxd` or treat its digest as a revision pin.
+`hgwctl codex check -config FILE` is a **legacy V1–V3 offline candidate
+diagnostic** (`codex-candidate/v1`) that validates a closed local candidate and
+reports remaining execution blockers; for isolated V4 configuration and
+artifact checks, it is superseded by `sandboxd -check` (see
+[Codex Profile v4](codex-profile-v4.md)). It does not start Codex, load Core
+state, or require a stopped daemon. Metadata inspection is opt-in with
+`-inspect`; auth-file bytes are never read. Valid configuration always exits
+**3** (blocked), not 0, because no approved executable V1–V3 target exists. See
+the archived V1–V3
+[candidate preflight guide](archive/codex-candidate-preflight.md) for the
+legacy example, file permissions, exact schema, exit codes, and evidence limits.
+Do not pass the candidate file to `sandboxd` or treat its digest as a revision
+pin.
 
 ## Offline session status and reset
 
@@ -373,23 +381,30 @@ state still needs an approved, historically exclusive ref/directory. Changing
 the manifest schema changes its hash domain: use a new revision and unclaimed
 persistent state; never relabel old ownership.
 
-This increment has local config/store/controller, fake-CLI mount and real
+This optional path has local config/store/controller, fake-CLI mount and real
 mock-process tests. It has not been deployed or observed in live Docker.
 Neither v3 nor this example enables Codex, credentials, network or Discord.
 
-## Sandbox schema-v9 state kind and v8 terminal publication
+## Sandbox schema-v11 and v8/v9 migration boundaries
 
 Stop old sandboxd binaries before opening the sandbox database with this
-version. The current schema is v9; Core remains at v7. V9 adds explicit
-immutable Runner-state kind, preserving existing owners as persistent.
-Every historical v6–v8 revision must already have its owner before v9 DDL.
-Missing ownership returns `ErrRunnerStateOwnershipUnknown`; it never becomes
-`none`. Reopening v9 also rejects contradictory ownership/session evidence.
-Older cold-migration and session-lifecycle refusal gates still apply.
+version. The current sandbox schema is **v11** (Core remains at **v7**). Along
+the migration path to v11, schema **v8** adds private terminal-candidate staging
+and schema **v9** adds explicit immutable Runner-state kind, preserving existing
+owners as persistent; schemas **v10** and **v11** add credential-generation
+lifecycle and physical enrollment proof columns (see
+[credential source lifecycle](credential-source-lifecycle.md) and
+[credential source enrollment](credential-source-enrollment.md)).
+
+At the v9 boundary, every historical v6–v8 revision must already have its owner
+before v9 DDL. Missing ownership returns `ErrRunnerStateOwnershipUnknown`; it
+never becomes `none`. Reopening a v9+ database also rejects contradictory
+ownership/session evidence. Older cold-migration and session-lifecycle refusal
+gates still apply.
 
 V8 adds a private staging table to an eligible v7 database without
 rewriting its public Run/event history; earlier migration refusal gates still
-apply. Do not run an older sandbox binary against a v9 database or remove
+apply. Do not run an older sandbox binary against a v9+ database or remove
 migrations, columns, ownership or staged evidence to force a downgrade.
 
 New controller outcomes remain unpublished while cleanup is unresolved. Status

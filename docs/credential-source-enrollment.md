@@ -1,19 +1,23 @@
 # Credential source enrollment and re-open contract
 
-**2026-09-10 update:** the dated sections below retain the 2026-09-08 contract
-and implementation state. The [controlled canaries](codex-provider-canary.md)
-subsequently exercised native held-source enrollment and handoff. The new
-[fixed daemon startup](codex-daemon-startup.md) adds explicit local enrollment
-and already-enrolled startup behind a build switch, with deterministic tests.
-Default mock builds and production acceptance remain unchanged; this wiring
-has not executed another real enrollment or provider Run.
+This specification defines the `linux-ext4-source/v1` physical source identity,
+canonical object/locator digests, schema v11 immutable proof registration, and
+Run re-open/release boundaries extending [credential source lifecycle](credential-source-lifecycle.md).
+See [implementation status](implementation-status.md) for current readiness,
+opt-in experimental builds, and support boundaries.
 
-Status, 2026-09-08: **identity/proof storage, Run re-open/release and startup
-recovery integrated with synthetic tests; real enrollment and runtime use
-remain blocked**.
-Schema v11 adds proof to the existing immutable generation row.
-Real Codex execution stays blocked. This document specifies the next boundaries
-of [credential source lifecycle](credential-source-lifecycle.md).
+- **Default (`mock-only`) builds:** Supply only credential-free mock targets via
+  `sandboxconfig.ResolveTargetAuthority`, fail closed on fixed-config enrollment
+  and native Codex execution, and omit `cmd/credential-bootstrap` (a Linux
+  native container artifact) from `make build`.
+- **Opt-in Linux/amd64 `codexintegration` builds:** Under `sandboxd/codex-isolated-v2`
+  and [Codex Profile v4](codex-profile-v4.md), wire explicit fixed-config
+  credential enrollment (`sandboxd -enroll-credential` — a single fixed-config
+  enrollment operation, not a generic enrollment/rotation CLI or general
+  production readiness), `WithAuthorityResolver` /
+  `RegisterEnrolledTargetAuthorities`, and `Owner`-only `BorrowForOwner`
+  (replacing V3's unshipped real-credential container-mount `Handoff`, while
+  retaining `Handoff` only for the transient disposable local seed).
 
 ## Identity and supported storage
 
@@ -57,8 +61,9 @@ cryptographic defense against a host forging storage metadata or cloning a
 filesystem UUID and handle namespace. Importing/cloning a volume, restoring
 snapshots, changing UUIDs or migrating the host requires a separate explicit
 storage/enrollment operation. Never automatically accept that as continuity.
-Reboot/remount and filesystem-generation reuse have no local canary evidence
-in this slice. Deployment attestation must address them before real enablement.
+Reboot/remount continuity and filesystem-generation reuse have no local canary
+evidence under this specification; deployment attestation must address them for
+any real deployment.
 
 The [Linux handle API](https://man7.org/linux/man-pages/man2/open_by_handle_at.2.html)
 supports comparing opaque handles obtained at different paths/times, and
@@ -114,9 +119,9 @@ exact equality of both generation and proof; it never removes revocation.
 The implemented credential TargetRevision composition includes scheme, all
 four object/locator digests, slot ref/generation and existing exact scope. Its
 base pin must cover the already-required resolved policy, auth, network and
-context content. That real-provider resolver remains unimplemented; hashing a
-manifest or sealed contract alone does not supply it. The candidate digest and
-legacy fingerprint domains stay unchanged.
+context content (hashing a manifest or sealed contract alone does not supply a
+real resolver; see [build boundaries above](#credential-source-enrollment-and-re-open-contract)).
+The candidate digest and legacy fingerprint domains stay unchanged.
 
 Synthetic encoding vectors, not host metadata:
 
@@ -140,8 +145,7 @@ and mismatches latch handle invalidation and retain its locks until Close;
 restoring the old path or expected data cannot revive it. Errors are fixed
 package values and contain no source metadata. This package does not register
 or revoke a generation, release durable occupancy, or grant a mount/Create.
-The controller now consumes this adapter for an admitted Run as described below.
-Trusted initial enrollment and exact-object runtime handoff remain unwired.
+The controller consumes this adapter for an admitted Run as described below.
 
 ## Implemented atomic registration storage
 
@@ -169,11 +173,12 @@ validate generation/proof shapes; malformed or partially present proof is
 rejected. A revocation can occur after a read, so later admission/Create checks
 remain mandatory.
 
-All current callers supply constructed synthetic data in tests. This storage
-API does not acquire exclusive daemon mutation ownership, resolve an actual
-held file, validate operator scope against policy, or expose an enrollment CLI.
-Those remain obligations of the future trusted local caller. A constructed
-proof or successful registration alone grants no real execution capability.
+By itself, this storage API does not acquire exclusive daemon mutation ownership,
+resolve an actual held file, or validate operator scope against policy. Synthetic
+tests supply constructed data directly, and `sandboxd -enroll-credential`
+provides the single fixed-config caller under the global process lock in opt-in
+builds. A constructed proof or successful registration alone grants no general
+execution capability.
 
 ## Implemented credential TargetRevision composition
 
@@ -213,14 +218,9 @@ rewrite of stored history is performed.
 
 Tests cover the independent encoding vector, every input field, exact reopen/
 replay, scope rejection, rotation, legacy preservation and mixed-batch rollback.
-The enrolled Run/controller fixtures and sandboxservice now consume this
-entrypoint. Executable configuration supplies only credential-free mock targets;
-credential-bearing callers remain synthetic. The trusted caller still has to
-resolve and bind actual policy, auth, network, context, resources and teardown into the base
-pin; hash-shape validation cannot establish that this resolution happened.
-The current mock resolver and diagnostic candidate cannot satisfy that real-
-provider obligation. Trusted enrollment and exact-object handoff also remain
-required before credential use.
+The enrolled Run/controller fixtures and `sandboxservice` consume this
+entrypoint; hash-shape validation alone cannot establish that actual policy,
+auth, network, context, resources, and teardown were resolved into the base pin.
 
 ## Trusted resolution and service registration
 
@@ -257,10 +257,10 @@ legacy standalone hash helpers retain their historical v1 semantics. Reusing a
 revision after a resolved workspace mapping changes is still rejected.
 
 The Go credential result is a trusted construction input, not a remote authority
-format or a certificate that policy enforcement exists. Only constructed tests
-currently supply it. Real Codex network/context/teardown contracts still lack
-their executable resolution. Their descriptive identifiers or candidate hashes
-cannot produce an executable authority through the public mock resolver.
+format or a certificate that policy enforcement exists; descriptive identifiers
+or candidate hashes cannot produce executable Codex authority through the public
+mock resolver. Opt-in `codexintegration` builds supply it for the fixed
+`sandboxd/codex-isolated-v2` target via `WithAuthorityResolver`.
 
 ## Enrollment and authorized re-open
 
@@ -286,8 +286,10 @@ at startup and turn a successful scan into cached readiness. The order is:
    one-way revocation operation; keep Run occupancy through cleanup.
 4. Only a successful exact match can proceed to the existing pre-Create intent
    transaction, which must again check unrevoked generation and occupancy.
-   This is necessary but not sufficient: the complete target and exact-object
-   runtime handoff gates remain mandatory and unimplemented.
+   Complete target resolution and isolated runtime handoff gates remain
+   mandatory: V3's real-credential container-mount `Handoff` remains unshipped,
+   while opt-in [Codex Profile v4](codex-profile-v4.md) builds wire `Owner`-only
+   `BorrowForOwner` and reserve `Handoff` for the transient disposable local seed.
 
 Exact request replay retains the existing receipt semantics, including after
 revocation. A duplicate delivery never authorizes another Hold, enrollment or
@@ -302,8 +304,9 @@ references and staged/terminal outcomes. `RevokeRunCredential(run_id)` derives
 the generation from that same retained ownership; an unadmitted contender or
 released Run cannot retire another occupant's source.
 
-`WithCredentialBindings` copies trusted local slot bindings into the controller;
-no executable configuration or wire request supplies them yet. After admission,
+`WithCredentialBindings` copies trusted local slot bindings into the controller
+(never supplied over the wire; configured only for the fixed
+[Codex Profile v4](codex-profile-v4.md) target in opt-in builds). After admission,
 the sole execution worker compares generation, workspace, auth profile and
 Run-derived scope, then uses the fixed native Hold/VerifyProof implementation
 at the frozen locator. It revalidates before Create, before AttachStart and
@@ -314,10 +317,13 @@ nor attest an actual refresh or runtime's access to the same held object.
 Acquisition/comparison failures latch a failed attempt and retire its generation.
 Retained handles also fence the execution lane when staging or revocation fails;
 reconciliation retries cleanup/revocation without another acquisition. Public
-failures use fixed messages and expose no source path or raw diagnostic. Current
-integration tests construct proof and replace only the private handle seam.
-The native opener's rejection path is exercised on a missing synthetic source;
-there is no full native enrolled-source execution canary.
+failures use fixed messages and expose no source path or raw diagnostic. Synthetic
+controller integration tests construct proof and replace only the private handle
+seam, exercising the native opener's rejection path on a missing synthetic
+source; native enrollment, controller re-open, and fixed-deployment execution
+are additionally exercised in opt-in [Codex Profile v4](codex-profile-v4.md)
+integration tests and dated real-service records (see
+[implementation status](implementation-status.md)).
 
 Revocation does not invalidate a previously committed Create intent, retract a
 refresh or revoke a provider token. An uncertain or late runtime result must
@@ -349,7 +355,7 @@ worker startup. Any retirement error prevents controller startup, including a
 lost response after commit; repeating the transaction is idempotent.
 `Store.Open` and ordinary reconciliation do not retire generations. Fresh
 accepted Runs in the current process and credential-free mock reoffers retain
-their existing behavior. Real enrollment and credential execution remain blocked.
+their existing behavior.
 
 Recover interrupted credential Runs only to discover/stop/remove their exact
 runtime and publish the original staged result, or a failure for a never-started
@@ -400,69 +406,52 @@ preserves an already staged outcome even when its generation is retired.
 | New generation requested before old cleanup finishes | Existing store occupancy rejects it |
 | Storage clone/rollback/host migration not explicitly reconciled | Block automatic continuity; storage-lineage authority must be re-established |
 
-## Evidence and implementation boundary
+## Test coverage and scope limits
 
-On 2026-09-07 a private synthetic witness on the locally observed ext4 mount,
-under the unprivileged operator, obtained a 16-byte filesystem UUID and 8-byte
-opaque handle. Fresh Python processes saw identical identity after re-open and
-in-place writes. A hardlink and rename retained identity. Same-path, same-byte
-replacement produced a different identity, including after prior descriptors
-closed. An old retained descriptor continued identifying its original object.
-Only owned synthetic files were changed and their directory was removed.
+Automated and local native tests exercise the enrollment encoding, proof
+collection, schema v11 persistence, and recovery paths within stated synthetic
+and owned-fixture limits:
 
-That witness bypassed Hold's trusted-ancestor check and is not an acceptable
-credential-root or full-resolver test. It did not implement enrollment, exercise
-root/slot proof persistence, restart sandboxd, reboot/remount, force inode reuse,
-clone storage, or run actual OAuth. Its result supports the selected syscall
-mechanism within one observed filesystem lifetime.
+- **Adapter and native-ext4 tests:** Pin canonical `ObjectDigest` and
+  `LocatorDigest` encoding vectors, reject invalid proofs and unsupported
+  identity forms, and independently compare every digest. Synthetic held-file
+  tests cover in-place updates, replacement before/during collection, latched
+  failures, retained locks, concurrent capture/verify/close, and `tmpfs` refusal
+  of unsupported enrollment storage (using a private identity reader to isolate
+  comparison logic while public methods always invoke the native reader). A
+  separate local Go test exercises the native ext4 backend on an owned synthetic
+  ext4 fixture (root/slot/file handles, UUID collection, stable in-place
+  identity, retained descriptor across path replacement, and distinct
+  replacement source digest), bypassing `Hold`'s ancestor check and therefore not
+  substituting for full native `CaptureProof` validation on an approved
+  deployment credential root.
+- **Schema v11, startup recovery, and Run integration tests:** Schema v11 tests
+  cover exact pair read-back and replay after reopen and revocation, every
+  digest/scope mismatch, all partial proof-presence combinations, NUL and other
+  malformed encodings, late transaction rollback, competing registrations, SQL
+  mutation rejection, corrupted-proof refusal, and v10 migration retaining a
+  revoked proofless generation and admitted Run occupancy without in-place proof
+  backfill. Startup recovery tests cover atomic multi-generation retirement,
+  late SQL rollback, reopen/retry, commit-response loss, retirement before
+  runtime lookup, rejection of old accepted Run reoffers, same-boot uncertain
+  Create, late runtime cleanup, preservation of already-staged results, and
+  continued usability of idle generations and current-process acceptance. Run
+  integration tests cover single acquisition under duplicate offers, strict
+  scope/generation/proof rejection, revocation between read and intent grant,
+  replacement during Create, retained handles across cleanup/revocation/staging
+  failures, sticky close failure, publication failure before/after commit, and
+  recovery of already-staged results without new `Hold` or Create (using
+  temporary synthetic databases, synthetic authority, and private/fake controller
+  seams).
 
-A separate narrow observation on 2026-09-08 confirmed type 1 / 8-byte handles
-for synthetic root and slot directories held with O_PATH and for the read-only
-auth-file descriptor. Its own fixture was removed. This closed the local handle
-shape question; that observation alone did not implement proof comparison,
-enrollment or runtime integration.
+**Trust assumptions and scope limits:** Guarantees rely on native ext4
+UUID/export-handle semantics, a trusted host, `/proc/self/mountinfo` and a
+stable mount namespace, and a retained, non-rolled-back database lineage. Storage
+cloning, snapshots, UUID changes, host migration, reboot/remount continuity, and
+inode or filesystem-generation reuse are outside automatic continuity and require
+explicit re-establishment of storage-lineage authority.
 
-On 2026-09-08 the Go adapter tests pin the encoding vectors, reject invalid
-proofs and unsupported identity forms, and compare every digest independently.
-Synthetic held-file tests cover in-place updates, replacement before/during
-collection, latched failures, retained locks and concurrent capture/verify/close.
-Their private identity reader isolates comparison from filesystem support;
-public methods always use the native reader. A tmpfs fixture verifies that the
-public CaptureProof API rejects unsupported enrollment storage.
-
-A separate Go test exercised the actual native backend on an owned synthetic
-ext4 fixture: root/slot/file handles, UUID collection, stable in-place identity,
-an old descriptor retained through path replacement, and a distinct replacement
-source digest. It passed locally without a skip, and its fixture was removed.
-It bypasses Hold's ancestor check, as did the earlier syscall witness; this is
-not a full native CaptureProof test on an approved deployment credential root.
-Full Go tests, package race tests and vet passed; no real credential was used.
-
-Schema v11 tests cover exact pair read-back/replay after reopen and revocation,
-every digest/scope mismatch, all partial proof-presence combinations, NUL and
-other malformed encodings, late transaction rollback, competing registrations,
-SQL mutation rejection and corrupted-proof refusal. A v10 migration fixture
-retains a revoked proofless generation and its admitted Run occupancy; it cannot
-be upgraded in place. These are temporary synthetic databases, not deployed
-source enrollment or sandboxd restart evidence.
-
-Startup recovery tests now cover atomic multi-generation retirement, a late SQL
-failure with full rollback, reopen/retry, commit-response loss, retirement before
-runtime lookup, rejection of old accepted Run reoffers, same-boot uncertain
-Create, late runtime cleanup and preservation of an existing staged result.
-Idle generations and current-process acceptance remain usable in synthetic
-tests. This is constructor/store integration, not a live credential restart canary.
-
-Run integration tests now cover one acquisition under duplicate offers, strict
-scope/generation/proof rejection, revocation between the read and intent grant,
-replacement during Create, retained handles through cleanup/revocation/staging
-failure, sticky close failure, and publication failure before/after commit.
-Recovery of an already staged result uses no new Hold or Create. These remain
-synthetic controller/store observations, not real credential mount evidence.
-
-The next integration gate is the complete target security fingerprint and its
-trusted local resolution, including the enrolled source/proof and exact scope.
-Trusted enrollment wiring and exact-object runtime handoff also remain required
-before any real credential use.
-Do not enable a real target between those steps or repeat the completed generic
-bind and synthetic-refresh experiments as unfinished architecture research.
+See [implementation status](implementation-status.md) for current readiness and
+real-service deployment observations, and [implementation history](archive/implementation-history.md)
+for dated September 2026 witness logs (including the 2026-09-07/08 synthetic
+ext4 syscall and handle observations).

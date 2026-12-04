@@ -8,13 +8,13 @@ entry is either an axiom or a consequence of one.
 
 Its purpose is traceability in one direction. Current readiness is summarized
 in [implementation status](implementation-status.md); dated evidence accumulates
-in [implementation history](implementation-history.md). This document can be
+in [implementation history](archive/implementation-history.md). This document can be
 read downward. A mechanism that cannot be traced back up through it is either
 a choice that must be recorded as a choice,
 or scope that entered without anything requiring it.
 
-This document makes no evidence claim. What is built, checked and still open
-remains authoritative in `implementation-status.md`.
+This document makes no evidence claim; what is built, checked, and still open
+remains authoritative in [implementation status](implementation-status.md).
 
 The `A` labels identify assumptions; the `F` labels identify constraints derived
 from those assumptions. They are reference keys for the tables and comparison
@@ -191,10 +191,12 @@ mechanism that does not:
 - **missing** — a consequence with no mechanism. This is drift in the other
   direction and is easy to miss, because nothing fails.
 
-The current output of this test is [drift-ledger.md](drift-ledger.md).
+The dated September–October 2026 package audit using this test is
+[drift-ledger.md](evidence/drift-ledger.md).
 
 F5 supplied the first worked example. Rotation had no evidence, so it was
-`missing`; it now has a live witness, and running that witness surfaced a second
-`missing` in the same consequence — an unattended Connector cannot recover by
-itself from a permanently refused event. Closing one gap exposed the next,
+`missing`; it gained a live witness, and running that witness surfaced a second
+`missing` in the same consequence — an unattended Connector could not recover by
+itself from a permanently refused event (subsequently closed in `PollOnce`; see
+[Discord Connector](discord-connector.md)). Closing one gap exposed the next,
 which is what a consequence with a falsifier is for.

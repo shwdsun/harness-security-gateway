@@ -1,5 +1,7 @@
 # Codex Profile v2: private messaging behavior
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Status: **sealed candidate contract; blocked and not production-selectable**
 
 Codex Profile v2 adds one fixed, non-secret behavior profile for a private,

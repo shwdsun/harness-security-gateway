@@ -1,17 +1,19 @@
 # Offline Codex development bundle
 
-This recipe prepares the measured **V3 credential-exposed development template**
-for review. It does not assemble the separately versioned
-[V4 owner-only candidate](../../docs/codex-profile-v4.md), whose isolated Runner,
-trusted refresh launcher and immutable artifact ownership differ.
-It compiles the service binaries and assembles pinned, non-secret native inputs
-without Docker, network acquisition, credentials, enrollment or service startup.
-It is not a production image, installer or authorization to activate a target.
-The native tuple retains the scoped September 10–11, 2026 evidence; rebuilding
-the host owner changes its hash and requires a new exact deployment authority.
-The current source recipe uses Go 1.26.10 for security fixes. Its native, tool,
-profile and image pins retain their measured values; this compiler update does
-not reapprove them or extend earlier real-task acceptance to rebuilt services.
+This recipe compiles the static Go binaries and assembles pinned, non-secret
+native inputs into a repeatable review bundle without Docker, network fetches,
+credentials, enrollment, or service startup.
+
+> **Scope (legacy V3 template):** This bundle prepares the measured **V3
+> `credential-exposed-personal` development template** (September 10–11, 2026
+> native tuple, rebuilt with Go 1.26.10 for security fixes); it is not an
+> installer, production image, or deployment authorization. For the isolated
+> authentication contract where reusable credentials stay in `Owner` outside the
+> Runner, see [Codex Profile v4](../../docs/codex-profile-v4.md) and
+> [implementation status](../../docs/implementation-status.md). Rebuilding the
+> host owner changes its hash and requires a new exact deployment authority;
+> compiler updates do not reapprove pinned native artifacts or extend earlier
+> acceptance to rebuilt services.
 
 ## Assemble from already verified inputs
 
@@ -56,9 +58,11 @@ python3 deploy/codex/build.py \
   --output /absolute/new-bundle-directory
 ```
 
-Success emits `BUNDLE.SHA256` last. `bundle.tar` contains four static service
-binaries, the pinned native/package files, review-only templates, this guide,
-license, `manifest.json` and `SHA256SUMS`. The manifest binds the build source
+Success emits `BUNDLE.SHA256` last. `bundle.tar` contains five static service
+binaries (`agentd`, `sandboxd-codex`, `hgwctl`, `fake-connector`, and
+`discord-connector`), the pinned native/package files, review-only templates,
+this guide, license, `manifest.json` and `SHA256SUMS`. The manifest binds the
+build source
 files, Go executable, fixed image/profile and payload hashes. It contains no
 host paths, account state or build timestamps. The archive has normalized
 metadata; identical source, toolchain and native inputs should produce identical
@@ -124,8 +128,10 @@ The `.sysusers`, `.tmpfiles` and `.service` files are review-only. Applying
 sysusers/tmpfiles can create accounts or change existing directory ownership;
 starting a service can reconcile durable state and enable repeated Runs from
 its Binding. None is applied by the recipe. There is no Connector autostart,
-`[Install]` target, automatic restart, login or enrollment hook. The local fake
-Connector is a test boundary; no Discord implementation is implied. Service
+`[Install]` target, automatic restart, login or enrollment hook. The base
+`hgw.sysusers`/`hgw.tmpfiles` local-connector entry (`UID 21003`) is a test
+boundary for `fake-connector`; the separate `hgw-discord.*` review templates
+(`UID 21004`, below) supply no bot token, channel IDs, or autostart. Service
 units express identity/ownership and shutdown, not a complete host-hardening
 profile. Force-killing a service is not proof that Docker descendants stopped;
 retain its recovery obligations and verify exact runtime cleanup.
@@ -211,8 +217,8 @@ retirement or preserve previous source ownership. Review the old owner shutdown,
 remaining deliveries, cold file/database transition, explicit higher generation
 and new TargetRevision before enrollment. Neither UID changes nor restoration
 of an old backup may silently revive retired authority. See the
-[source contract](../../docs/credential-source-enrollment.md) and
-[startup/enrollment guide](../../docs/codex-daemon-startup.md).
+[source contract](../../docs/credential-source-enrollment.md) and the
+[archived V3 startup/enrollment guide](../../docs/archive/codex-daemon-startup.md).
 
 ## Private Discord Connector instance
 
@@ -269,8 +275,11 @@ new binding is not possible and must not be attempted by editing configuration.
    to make this template pass. Stop/reconcile the old owner before handover.
 6. Only after that review, approve the concrete installation/enrollment and
    activation. Retain rollback inputs; rollback never silently rewinds a
-   retirement or adopts an unknown runtime. Production image provenance,
-   adversarial/native acceptance and private Discord remain separate open gates.
+   retirement or adopts an unknown runtime. This recipe remains an unapproved V3
+   `credential-exposed-personal` template (superseded for credential isolation
+   by [Codex Profile v4](../../docs/codex-profile-v4.md)); production image
+   provenance, personal pilot packaging, and general deployment support remain
+   open per [implementation status](../../docs/implementation-status.md).
 
 The local directory tests establish permission rejection and inherited socket
 GID using one OS user. The native witness adds actual cross-UID reachability and

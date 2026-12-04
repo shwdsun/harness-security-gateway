@@ -2,14 +2,14 @@
 
 > Historical record preserved on 2026-10-08. Entries below retain their
 > original dates and scope. Old readiness, next-step and merge statements
-> describe their original context; use [the current summary](milestones.md)
-> for current capability or delivery decisions. [Concepts and identifiers](concepts.md)
+> describe their original context; use [the current summary](../milestones.md)
+> for current capability or delivery decisions. [Concepts and identifiers](../concepts.md)
 > explain the reference labels used here.
 
 Planning baseline: **2026-09-17**. This is a bounded delivery proposal, not a
 deployment authorization or a claim that the acceptance gates have passed.
 Mechanisms remain defined by the existing architecture and access-control
-contracts; evidence remains in [implementation status](implementation-status.md).
+contracts; evidence remains in [implementation status](../implementation-status.md).
 
 ## Source integration decision — 2026-10-08
 
@@ -61,7 +61,7 @@ These are acceptance boundaries, not four architecture projects. Keep text,
 single operator, one private Discord entry, one fixed Codex target and new-only
 execution through M1. No new platform, harness, attachment protocol, orchestration
 layer or general secret-management service enters M1. Later feature selection
-follows actual demand and [existing expansion gates](competitive-bakeoff.md#hard-gates).
+follows actual demand and [existing expansion gates](../evidence/competitive-bakeoff.md#hard-gates).
 Competitor subscription unavailability is BLOCKED, never a comparison pass or an
 authorization to purchase access or substitute another profile.
 
@@ -328,7 +328,7 @@ bootstrap admission, two-phase resource cleanup and the startup gate. It keeps
 old profile authority unchanged. Next is one affected complete native runtime /
 receiver / HRP / tool / secrecy campaign, then bounded real-path acceptance and
 consolidation. No deployment or merge approval follows from local wiring; see
-[V4 boundaries](codex-profile-v4.md).
+[V4 boundaries](../codex-profile-v4.md).
 
 **2026-09-27 progress:** provider auth substitution and owner-only recovery are
 implemented privately, with one native client/consumer/provider composition
@@ -357,7 +357,7 @@ external action. The existing accumulated history need not be rewritten into
 invented historical milestones. Once a PR exists, run CI during development so
 the merge gate is not the first full check.
 
-Reuse evidence by dependency, following the [verification contract](content-evolution-and-verification.md).
+Reuse evidence by dependency, following the [verification contract](../content-evolution-and-verification.md).
 Preserve unchanged admission/replay/identity tests and dated observations; renew
 credential, endpoint, runtime artifact and affected cleanup evidence. Native
 compatibility and secret reachability need concrete tests; the recovery formal
@@ -432,7 +432,7 @@ selected by chat content or discovered from an untrusted repository.
 
 A fixed real task with seven Go 1.26.9 artifacts passed at 05:43 UTC. Its dated
 result, artifact hashes and two preserved pre-task failures remain in the
-[verification record](real-service-verification-2026-10-21.md). Fresh CI for its
+[verification record](../evidence/real-service-verification-2026-10-21.md). Fresh CI for its
 first documentation publication then found GO-2026-6809 in `crypto/x509` and
 blocked final completion: the verification had missed the Go 1.26.10 security
 floor released on October 19.

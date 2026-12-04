@@ -201,6 +201,6 @@ authorship; no Claude review was invoked. This bounded zero-additional-step
 result is not a measured productivity or general installation-usability claim.
 
 Supported installation, updates, long-running behavior and recovery for a
-[personal pilot](milestones.md#usable-personal-pilot) remain open. This experiment
+[personal pilot](../milestones.md#usable-personal-pilot) remain open. This experiment
 is not production activation, a release, a universal credential-secrecy proof or
 approval for arbitrary deployments. Detailed deployment receipts remain private.

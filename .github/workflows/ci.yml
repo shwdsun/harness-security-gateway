@@ -68,6 +68,9 @@ jobs:
       - name: Validate bake-off schema
         run: make bakeoff-check
 
+      - name: Validate documentation hygiene
+        run: make docs-check
+
   mock-image:
     name: Build deterministic mock Runner image
     runs-on: ubuntu-latest

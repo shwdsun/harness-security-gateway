@@ -1,5 +1,7 @@
 # Pinned Codex provider operation inventory
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 **2026-09-10 update:** the [runtime-owned provider canary](codex-provider-canary.md)
 now implements endpoint lifetime, bootstrap mount verification, fixed upstream
 operations and an opt-in local preparation command. Completion/replay, held-tool
@@ -11,7 +13,7 @@ Observed **2026-09-09 21:04:59–21:05:26 UTC**. This is an offline compatibilit
 witness for the built-in ChatGPT branch of CLI **0.151.0**, fixed V3 six-file
 package, `gpt-5.6-sol` and medium effort. The real target remains **blocked**.
 
-The [built-in inventory fixture](../internal/codexadapter/provider_inventory_linux_test.go)
+The [built-in inventory fixture](../../internal/codexadapter/provider_inventory_linux_test.go)
 keeps the adapter's native invocation and file-auth branch. It adds only the
 fixture's Git-directory exception, temporary directory, child-only HTTP(S)
 proxy and temporary CA. It does not replace the provider, base URL or refresh
@@ -122,7 +124,7 @@ execution. The later composition below covers the scoped offline tool path.
 
 ## Offline integrated boundary
 
-The [composition fixture](../internal/codexadapter/provider_composition_linux_test.go)
+The [composition fixture](../../internal/codexadapter/provider_composition_linux_test.go)
 passed at **2026-09-09 22:05:30–22:05:39 UTC**, with the same fixed HTTPS
 candidate, CLI/package and model/effort. One native Run refreshed synthetic file
 credentials, consumed two strict Responses dispatches, executed the fixed
@@ -185,11 +187,11 @@ At **2026-09-09 22:49–22:54 UTC**, three focused cases passed with this fixed
 HTTPS candidate through the existing Core/Connector and execution Unix HTTP
 transports, exact Binding, controller, held-source enrollment, mounted-object
 bootstrap and Docker/HRP. The
-[fixed provider Runner](../internal/codexadapter/provider_controller_linux_test.go)
+[fixed provider Runner](../../internal/codexadapter/provider_controller_linux_test.go)
 reuses the operation consumer and native command/held-lock assertions. It
 requires the exact synthetic subscription object already mounted at the
 credential destination; there is no fallback auth copy or environment API key.
-The [lifecycle checks](../internal/sandboxcontroller/provider_integration_linux_test.go)
+The [lifecycle checks](../../internal/sandboxcontroller/provider_integration_linux_test.go)
 verify that refresh preserves the enrolled file's inode and 0600 mode, accepts
 only the fixed fake refreshed contents, and leaves the controller's existing
 lock and publication rules intact. The controller does not parse provider auth.
@@ -225,7 +227,7 @@ An initial attempt at **22:40 UTC** was rejected during enrollment Hold,
 before Create, because the chosen credential path had a group-writable
 project ancestor. Fresh private roots under an already allowed root-owned
 sticky temporary directory corrected fixture placement. The
-[credential directory rules](credential-source-lifecycle.md#local-held-file-boundary)
+[credential directory rules](../credential-source-lifecycle.md#local-held-file-boundary)
 were not weakened. That failed attempt remains a failure; all three executed
 containers were independently absent by exact ID and Run label, without rescue
 cleanup. Frozen source/artifact inputs were unchanged.

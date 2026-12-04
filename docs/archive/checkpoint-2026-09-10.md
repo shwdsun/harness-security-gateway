@@ -1,10 +1,12 @@
 # Local checkpoint assessment — 2026-09-10
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 This checkpoint consolidates the public work since `e4318df`. The local
 implementation, scoped offline witnesses, two authorized real-provider Runs and
 the requested design/practice review have reached a recordable boundary.
 **At this checkpoint, both real Runs had failed and the production path was blocked.**
-[Implementation status](implementation-status.md) retains the detailed evidence
+[Implementation status](../implementation-status.md) retains the detailed evidence
 and open gates. A source checkpoint does not establish merge, release or
 deployment status.
 
@@ -26,8 +28,8 @@ retain their earlier scope; production and public Discord remain blocked.
   execution, bounded diagnostics and history-preserving continuation. Two real
   Runs failed on 2026-09-10; exact container absence and released cleanup fences
   were independently observed. Both failed histories remain retained.
-- An opt-in [formal recovery pilot](../formal/recovery/README.md) and the
-  [content evolution and verification contract](content-evolution-and-verification.md).
+- An opt-in [formal recovery pilot](../../formal/recovery/README.md) and the
+  [content evolution and verification contract](../content-evolution-and-verification.md).
   The pilot proves an abstract invariant under explicit assumptions and samples
   implementation conformance. Media support and whole-system proof are absent.
 

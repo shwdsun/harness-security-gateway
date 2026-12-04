@@ -225,18 +225,23 @@ author IDs into the binding and this configuration.
 
 ## What this does not establish
 
-- No live channel, token or deployment identity is exercised by the offline
-  tests. Four real Runs and the one-live-Run fence have since passed on one
-  host — see [implementation status](implementation-status.md).
-- The deployed conversation is a direct message, which Discord closes to two
-  accounts and gives no webhooks. Every foreign-author case is therefore
-  structurally absent there and keeps offline evidence only; multi-member
-  channel filtering has no live witness.
+- No live channel, token, or deployment identity is exercised by the offline
+  unit tests, which mock the Discord platform. Bounded real-service tests
+  instead exercised fixed private guild-channel official-Bot runs for named
+  experimental baselines; see [implementation status](implementation-status.md)
+  and the [evidence index](evidence/README.md) for current scope and dated
+  reports.
+- Those bounded real-service runs used two official Bots in one private guild
+  text channel rather than human direct messages or multi-member adversarial
+  live channels. Multi-member channel filtering, live foreign-author or webhook
+  interference, and human-account DM runs under the current isolated profile
+  are not established by those tests (earlier September single-host
+  experiments are preserved in the [historical archive](archive/README.md)).
 - Deterministic adversarial cases and a deny audit run offline against the real
   compiled policy, admission service and Core store, with only the platform
-  faked. The isolated cases against a live private channel, quota calibration
-  under real traffic and the bake-off remain open; a passing send/receive path
-  is not evidence for them.
+  faked. The full isolated adversarial and deny-audit cases against a live
+  private channel, quota calibration under real traffic, and the bake-off
+  remain open; a passing send/receive path is not evidence for them.
 - Attachments, embeds, buttons, slash commands, reactions, edits, deletions,
   threads and multi-channel operation are deliberately unimplemented.
 - Message edits after admission are not tracked: an admitted event is frozen by

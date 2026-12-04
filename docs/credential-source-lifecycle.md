@@ -1,26 +1,19 @@
 # Credential source lifecycle
 
-**Current reading guide, 2026-10-07:** the September 9 stage below predates the
-later configured enrollment and live witnesses recorded in
-[implementation status](implementation-status.md). Do not repeat enrollment work
-because that historical stage says it was unwired. The deployed path still
-exposes its auth file to the Runner. The separately versioned
-[V4 candidate](codex-profile-v4.md) selects owner-only storage and trusted native
-refresh in the opt-in runtime. Its bounded synthetic execution, recovery and
-fault scopes are accepted; real provider/refresh/Discord acceptance and final
-integration remain open. Later dated sections describe that implementation;
-the September 9 statements below retain their original historical scope.
+This specification defines HSG's sandbox-store credential schema (v10/v11) and
+Linux local held-file contract (`internal/credentialsource`). It is a
+sandbox-store lifecycle extension—not a credential manager, daemon, or message
+protocol—and records no file contents, token bytes, host paths, or provider
+responses in database tables.
 
-Status, 2026-09-09: **durable occupancy, held-file/proof primitives, atomic
-registration, Run re-open/release and startup retirement implemented with
-synthetic tests and two local native owner-restart witnesses; real source
-enrollment and credential use remain blocked**.
-
-This is a sandbox-store lifecycle extension, not a credential manager, new
-daemon or message protocol. The existing executable configuration cannot enroll
-a credential or bind one to a target. No file contents, token bytes, host paths
-or provider responses enter these new database records. The offline candidate
-check remains diagnostic and always execution-blocked.
+For current capability readiness, real-deployment evidence, and support limits,
+see [implementation status](implementation-status.md). For the experimental
+isolated-authentication execution contract (`credential-isolated-candidate`) that
+selects `Owner`-only storage (`BorrowForOwner`) in opt-in builds, see
+[Codex Profile v4](codex-profile-v4.md); default `mock-only` builds omit
+fixed-config enrollment and native Codex execution (including
+`cmd/credential-bootstrap` from `make build`), and earlier credential-exposed
+profiles do not isolate tokens from task tools.
 
 ## Implemented boundary
 
@@ -42,10 +35,10 @@ retains this synthetic form and cannot downgrade a proof-bearing record; the
 proof-aware entrypoint cannot upgrade an existing proofless generation in place.
 The same generation update/delete/replacement guards protect the proof.
 
-These APIs accept a **trusted local enrollment result**; only synthetic tests
-supply it today. Equality of source digests remains a resolver
-assumption, not proof that paths, hard links or bind aliases denote the same
-resource. The store rejects reassignment of the same supplied source identity
+These APIs accept a **trusted local enrollment result** (supplied by synthetic
+tests or by `sandboxd -enroll-credential` in opt-in builds; see top-of-file
+build scope). Equality of source digests remains a resolver assumption, not
+proof that paths, hard links or bind aliases denote the same resource. The store rejects reassignment of the same supplied source identity
 to another slot. It cannot detect two different identities invented for the
 same physical source. Token hashing and path hashing alone are not acceptable
 enrollment mechanisms. `GetCredentialEnrollment` reads the immutable pair even
@@ -93,7 +86,7 @@ and runtime identity; it never reopens a credential. Idle generations are not
 retired. `Store.Open`, background reconciliation and shutdown do not perform
 this startup transaction or interrupt fresh current-process acceptance.
 
-For a fresh admitted Run, the controller now reads only its unrevoked, occupied
+For a fresh admitted Run, the controller reads only its unrevoked, occupied
 generation/proof through `GetRunCredentialEnrollment`. It checks the frozen
 Run/manifest workspace, auth profile, exact scope and copied local binding before
 native Hold/VerifyProof. Only its execution owner may acquire; duplicate offers
@@ -109,29 +102,27 @@ ConfirmRuntimeStopped call. A close error stays latched and retains occupancy
 until process restart recovery. A successful close removes the volatile entry;
 the durable candidate/occupancy then cover publication failure or response loss
 without reacquisition. Fault tests use synthetic handles/fake runtimes. The
-[controller-owned native fixture](codex-control-boundary.md#controller-owned-synthetic-v3-witness)
+[controller-owned native fixture](archive/codex-control-boundary.md#controller-owned-synthetic-v3-witness)
 also observes this ordering with actual Docker and a synthetic enrolled file.
-Normal executable configuration and real credential use remain blocked.
 
-The close ordering above assumes a live owner. SIGKILL releases its physical
+The close ordering above assumes a live `sandboxd` owner. SIGKILL releases its physical
 lock before runtime cleanup. Recovery therefore depends on retained database
 occupancy and one-way startup retirement, not on an OS lock surviving death.
-The [2026-09-09 native restart witnesses](codex-control-boundary.md#native-owner-crash-and-recovery-witnesses)
+The [2026-09-09 native restart witnesses](archive/codex-control-boundary.md#native-owner-crash-and-recovery-witnesses)
 observe physical lock loss, unchanged durable ownership, failed recovery without
 publication, then exact cleanup and release by a healthy replacement. Recovery
 opens no execution credential handle and never resumes or recreates that work.
 
 ## Local held-file boundary
 
-`internal/credentialsource.Hold(root, directory)` now opens one existing local
+`internal/credentialsource.Hold(root, directory)` opens one existing local
 `root/directory/auth.json` and retains its root, slot and file descriptors. It
 offers `Validate`, `Close`, `CaptureProof`, `VerifyProof` and an opaque `Handoff`; no credential bytes,
 raw filesystem identity, file descriptor or mount path is returned. The proof
 adapter returns digests only. The handoff borrows the source for one Run/Create
 and one independently attributed receiver observation; revoking it cannot
-unlock the held source. The controller and tagged Docker consumer use this
-boundary. Normal executable configuration and trusted real enrollment remain
-unwired.
+unlock the held source. The controller, tagged Docker consumer, and opt-in
+[Codex Profile v4](codex-profile-v4.md) builds use this boundary.
 
 The Linux primitive requires an unprivileged current-UID operator, root and
 slot directories at exactly `0700`, and a regular `0600` single-link file.
@@ -148,8 +139,8 @@ A private leaf directory does not repair a group-writable ancestor. Diagnose
 such a rejection before enrollment; do not recursively change an existing
 project's permissions or relax Hold. Root-owned sticky temporary directories
 can host fresh private offline fixtures, but are not a persistent credential
-deployment recommendation. The operator must provision a durable protected
-root before real enrollment; normal executable enrollment remains unwired.
+deployment recommendation; provision a durable protected root before real
+enrollment.
 
 An `O_PATH` open checks the file type before the pinned regular object is
 reopened through trusted procfs. No auth content is read, parsed or hashed.
@@ -184,21 +175,23 @@ and mount-ID reuse prevents treating their hash as a permanent SourceDigest.
 No cross-restart enrollment, mount handoff or token-persistence attestation is
 implemented by this primitive.
 
-### Owner-only content access — 2026-09-19
+<a id="owner-only-content-access--2026-09-19"></a>
+
+### Owner-only content access
 
 The metadata operations above keep their no-content contract. The explicit
-`HeldSource.BorrowForOwner` API now creates a separate, non-serializable content
-capability for trusted runtime-owner code after matching the local binding and
-enrolled proof. Its exact Run/manifest/binding can be revalidated. It is neither
-an enrollment nor a durable occupancy grant. No controller, executable or
-runtime profile currently selects it.
+`HeldSource.BorrowForOwner` API creates a separate, non-serializable content
+capability for trusted `Owner` code inside `sandboxd` after matching the local
+binding and enrolled proof. Its exact Run/manifest/binding can be revalidated.
+It is neither an enrollment nor a durable occupancy grant, and is selected only
+by [Codex Profile v4](codex-profile-v4.md).
 
-The held object permanently selects either mount use or owner content use until
+The held object permanently selects either mount use or `Owner` content use until
 `HeldSource.Close`. Both `Handoff` and the direct `OpenContainerMount` observation
-entrypoint participate. Borrow revocation cannot switch modes; copied owner
-capabilities share revocation, and only one owner borrow can be constructed.
-This prevents a future owner-only consumer from coexisting with an already issued
-real-credential mount capability on the same held source.
+entrypoint participate. Borrow revocation cannot switch modes; copied `Owner`
+capabilities share revocation, and only one `Owner` borrow can be constructed.
+This prevents an `Owner`-only consumer from coexisting with a real-credential
+mount capability on the same held source.
 
 `OwnerAccess.Read` returns at most 64 KiB from the pinned file, with metadata/path
 validation before and after. `Commit(expected, candidate)` compares current bytes
@@ -211,15 +204,16 @@ the held-source mutex. Byte limits do not make local filesystem calls time-bound
 A failed content comparison, write, truncate, sync, readback or descriptor close
 latches source invalidity while retaining the original locks. Partial writes are
 never rolled back. A trusted parser can also explicitly invalidate the borrow.
-The controller's existing Validate/retirement flow can consume that failure when
-the new path is wired; the storage API itself cannot revoke a durable generation
-or release occupancy. Closing the borrow revokes access only; closing HeldSource
-is still the controller's responsibility after all Run resources have stopped.
+The controller's `Validate`/retirement flow consumes that failure in opt-in
+[Codex Profile v4](codex-profile-v4.md) builds; the storage API itself cannot
+revoke a durable generation or release occupancy. Closing the borrow revokes
+access only; closing HeldSource is still the controller's responsibility after
+all Run resources have stopped.
 
 `codexprovider.ParseOwnerAuth` and `ValidateOwnerAuthUpdate` validate the fixed
 managed-ChatGPT storage shape, account/subject consistency and nondecreasing
 refresh time. They permit unchanged token strings and expose only access/account
-data to the future owner transport. Secret-bearing types reject JSON and use a
+data to the `Owner` transport in `codexprovider`. Secret-bearing types reject JSON and use a
 redacting formatter instead of exposing private fields. Returned explicit byte/string
 copies remain secrets owned by the caller. JWT inspection checks storage
 consistency only; it is not signature verification or authorization of Runner data.
@@ -227,124 +221,56 @@ consistency only; it is not signature verification or authorization of Runner da
 These are concrete storage/parse guarantees, not evidence of OAuth completion,
 freshness, power-loss atomicity or external-process cleanup. A native consumer
 must separately prove its refresh result and stop every writer before Commit.
-Its owner-loss recovery must account for helpers absent from a replacement
-owner's memory before releasing occupancy. Those integrations remain open under
-the [CRED-01 work package](credential-isolation-plan.md).
+Its `Owner`-loss recovery must account for helpers absent from a replacement
+`Owner`'s memory before releasing occupancy; see [Codex Profile v4](codex-profile-v4.md)
+for the isolated-authentication lifecycle, teardown, and Owner-loss recovery rules.
 
-## What is still required
+## Test coverage and scope limits
 
-The closed binding DTO now belongs to `internal/credentialsource`; the candidate
-uses that single definition with its original field order and diagnostic hash.
-The held-file primitive is not yet a durable source resolver or enrollment path.
-The [enrollment and re-open contract](credential-source-enrollment.md) now
-specifies the implemented native-ext4 identity/comparison adapter with separate
-root, slot and locator pins, plus atomic registration storage. Startup retirement
-and cleanup-only controller recovery are now integrated with synthetic authority.
-Authoritative Run re-open and held-lock release before durable occupancy release
-now have controller integration. The trusted local enrollment caller and its
-executable configuration remain unimplemented. This design
-does not turn the existing device/inode/mount tuple into permanent authority.
-The strict enrolled-target registration now compares the independently supplied
-auth profile, workspace and disclosure scope with the immutable enrollment and
-hashes its source/generation/proof into a new durable revision-pin domain. This
-read and whole-batch registration are atomic. The production resolver must still
-derive that exact scope from frozen policy and bind resolved context, network
-and other non-credential authority into the base pin. The service now freezes
-one resolver result per target and consumes strict registration; the compiled
-ingress policy can independently project the approved scope. Public configuration
-resolves only credential-free mocks. The real-provider content resolver is absent;
-neither a candidate digest nor a composed hash establishes its completeness.
+Automated tests cover the sandbox-store, controller-lifecycle, held-file, and
+proof boundaries within synthetic and owned-fixture limits:
 
-Before wiring a real target, define and verify the dedicated source's canonical
-identity, alias rejection, held object, substitution protection, and attestation
-at resolution, mount, start, refresh and recovery. Inode stability alone cannot
-serve as both permanent generation identity and a correct refresh contract.
-The metadata-only inspector neither closes these races nor grants a lease.
+- **Store lifecycle and schema v10/v11 tests:** Cover generation and revocation
+  history, source ownership, immutable bindings, simultaneous read-only admissions,
+  scope mismatches, SQL guards, SIGKILL/reopen, missing occupancy, and
+  late-publication rollback. Schema v11 tests cover atomic generation/proof pair
+  registration and reopen, exact replay, proofless-history preservation, SQL
+  guards, rollback under late write failure, and preserving historical mock
+  targets as credential-free alongside candidate digest checks.
+- **Controller recovery and Run execution tests:** Using synthetic authority and
+  fake runtimes, cover retaining the occupant across cleanup failure and store
+  reopen, verifying original-result publication and release without a new Create;
+  selective multi-generation retirement, late SQL rollback, commit-response loss
+  and retry, retirement before runtime lookup, interrupted pre-Create Runs,
+  same-boot pending intent with a late runtime, retained staged results, and
+  unaffected idle/fresh and credential-free acceptance. Execution tests also cover
+  exact ownership/proof reads, unadmitted and mismatched-occupancy revocation
+  rejection, duplicate acquisition suppression, scope/generation checks,
+  mid-Create replacement, failed cleanup/revocation/staging, sticky close failure,
+  both sides of publication commit, closing once before publication, and recovery
+  not reopening the source.
+- **Held-file and proof tests:** Using synthetic local files, cover symlink and
+  hardlink rejection, unsafe owners and modes, FIFO rejection, file/root/slot
+  substitution, extra entries, stable in-place updates, retained locks after
+  invalidation, failure cleanup, concurrent holders, cross-process contention,
+  and lock loss after SIGKILL. A read-only check of an existing procfs mount
+  exercises the no-cross-mount resolution flag (no bind mount was created for the
+  test; kernel bind-crossing semantics are specified by
+  [openat2](https://man7.org/linux/man-pages/man2/openat2.2.html)). Proof tests
+  pin digest encoding, compare all pins, retain locks on mismatch, and exercise
+  the native ext4 backend on owned synthetic descriptors (see the
+  [enrollment contract](credential-source-enrollment.md) for native-test scope and
+  its distinction from full `Hold` validation on an approved credential root).
 
-For the sealed Codex single-file mechanism, the pinned CLI's synthetic refresh
-witness below narrows the storage question. A real canary still needs dedicated
-credentials and the intended disposable execution runtime. Observe startup,
-an actually triggered ChatGPT token refresh, teardown and credential-home
-residue. Distinguish in-place write, temporary-file rename, source-side
-replacement and any additional credential files. An API-key login or a run with
-no observed refresh is not refresh evidence. Failure or inconclusive evidence
-leaves execution blocked; it does not authorize mounting the normal user's home
-or changing the sealed mechanism silently.
+**Trust assumptions and explicit non-claims:** Store and held-file invariants
+assume a trusted host, stable mount namespace, and a retained, non-rolled-back
+database lineage (deleting the database or restoring an older backup defeats
+history). Automated tests use synthetic authority, synthetic local files, and
+fake runtimes; they do not by themselves prove actual source enrollment, storage
+continuity across host reboot, volume cloning, or power-loss atomicity,
+uncooperative-writer exclusion, real OAuth refresh, provider token revocation,
+runtime mount race resistance, or descendant quiescence.
 
-## Evidence
-
-On 2026-09-07, a local synthetic witness in an existing rootless container
-observed that in-place writes through a single-file bind reached its host
-source, while same-parent rename over the mounted file returned `EBUSY`.
-Replacing the host source changed its inode but left the existing mount on the
-old object; another write through that mount did not update the new source.
-The fixed helper exited and its exact container and synthetic files were removed.
-This is a local mechanics observation, not public CI or a Codex refresh canary.
-It reinforces the need to distinguish the current path from the object a Run
-actually holds; re-statting a path alone cannot attest an existing mount.
-
-On the same date, a second local witness ran the exact pinned Codex 0.151.0
-executable with fresh synthetic managed-ChatGPT credentials and an isolated
-loopback refresh endpoint. No model turn or real provider contact occurred.
-The app-server account-read path issued one verified synthetic refresh per case.
-With a read-write single-file bind, the new synthetic refresh token reached the
-host source, preserving the original device/inode, mode 0600 and single link.
-With the source bound read-only, account-read still returned a managed account
-without an RPC error, but the host retained the old synthetic refresh token.
-**Account-read success is therefore insufficient evidence of persistence.**
-
-Both exact containers and their synthetic source directories were removed.
-The disposable credential home also contained installation_id and skills entry
-names; their contents were not classified, and no exhaustive residue audit was
-performed. A clean app-server exit was not observed in either case. This uses
-app-server rather than the sealed exec path and proves neither real OAuth
-rotation nor graceful shutdown, crash durability, mount-race resistance or
-the product runtime's cleanup guarantees. It supports the dedicated writable
-file mechanism only within the observed synthetic refresh case.
-
-Store tests cover generation/revocation history, source ownership, immutable
-bindings, simultaneous read-only admissions, scope mismatch, SQL guards,
-SIGKILL/reopen, missing occupancy and late-publication rollback. A controller
-test retains the occupant through fake-runtime cleanup failure and store reopen,
-then verifies original-result publication and release without a new Create.
-Startup tests also cover selective multi-generation retirement, late SQL rollback,
-commit-response loss and retry, retirement before runtime lookup, interrupted
-pre-Create Runs, same-boot pending intent with a late runtime, retained staged
-results, and unaffected idle/fresh and credential-free acceptance.
-Run execution tests additionally cover exact ownership/proof reads, unadmitted
-and mismatched-occupancy revocation rejection, duplicate acquisition suppression,
-scope/generation checks, mid-Create replacement, failed cleanup/revocation/staging,
-sticky close failure and both sides of a publication commit. Successful runs
-close exactly once before publication; recovery does not reopen the source.
-Migration tests retain historical mock targets as credential-free. Existing
-candidate digest and blocked-execution checks remain in place.
-
-At **2026-09-09 11:32–11:35 UTC**, two local rootless cases additionally passed
-with the host race detector: SIGKILL after actual Create but before binding its
-reference, and SIGKILL during independently witnessed native tool work. Each
-replacement first retired the occupied generation; unavailable inspection
-retained cleanup responsibility, and a healthy replacement removed the same
-container before publishing one scoped Core interruption. A fresh request using
-that retired generation remained denied. These were same-boot process restarts
-with already existing objects and empty synthetic auth, not delayed absent
-Create, host reboot, real refresh or resistant-descendant evidence.
-
-Held-file tests exercise synthetic symlink/hardlink rejection, unsafe owners
-and modes, FIFO rejection, file/root/slot substitution, extra entries, stable
-in-place updates, retained locks after invalidation, failure cleanup, concurrent
-holders, cross-process contention and lock loss after SIGKILL. A read-only check
-of an existing procfs mount exercises the no-cross-mount resolution flag; no
-bind mount was created for this test. The kernel's treatment of bind crossings
-is specified by [openat2](https://man7.org/linux/man-pages/man2/openat2.2.html).
-
-Store tests use synthetic authority and fake runtimes; held-file tests use
-synthetic local files. Proof tests additionally pin digest encoding, compare all
-pins, retain locks on mismatch, and exercise the native ext4 backend on owned
-synthetic descriptors. See the enrollment contract for the native-test scope
-and its distinction from full Hold validation on an approved credential root.
-Schema v11 tests additionally cover atomic pair registration/reopen, exact
-replay, proofless-history preservation, SQL guards and rollback under a late
-write failure. These tests do not establish actual source enrollment or storage
-continuity across reboot, uncooperative-writer exclusion, real OAuth refresh,
-provider token revocation, runtime mount race resistance or actual descendant
-quiescence.
+See [implementation status](implementation-status.md) for current readiness and
+dated real-service observations, and [implementation history](archive/implementation-history.md)
+for September 2026 local bind/refresh/restart witness logs.

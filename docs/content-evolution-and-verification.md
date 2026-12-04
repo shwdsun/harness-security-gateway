@@ -30,7 +30,7 @@ per-format branch in authorization/recovery. Exact schema and migration belong
 to the first authorized media implementation. Existing V1 rejection and replay
 semantics must remain stable across that upgrade.
 
-The [synthetic Responses limits](codex-control-boundary.md#first-enforcement-consumer-synthetic-responses)
+The [synthetic Responses limits](archive/codex-control-boundary.md#first-enforcement-consumer-synthetic-responses)
 belong to that fixture policy. They are not universal media limits. Future
 limits must be explicit in the versioned target/content contract and tested there.
 
@@ -95,29 +95,13 @@ standalone research stage or a complete archive of unchanged source. Consolidate
 acceptance around the integrated delivery; keep individual component results as
 its supporting evidence.
 
-Prepare one coherent work package through design, implementation, affected
-checks, candidate artifacts and a reviewable execution preview. These are not
-separate approval boundaries. Reuse standing authorization for local work and
-effects already covered by the task; obtain approval for any new external
-effect outside that scope after its concrete preparation is complete. An
-operator may authorize a bounded test campaign with explicit Run count, effects,
-allowed changes and stop conditions. Preview and record each effect; a new
-artifact or model recommendation cannot silently widen that authorization.
-
-Commit a coherent, verified local work package with its remaining gates recorded.
-An unresolved external compatibility result need not delay a source checkpoint.
-Keep checkpoint completion separate from product acceptance and release, and
-avoid accumulating several completed packages as one uncommitted working tree.
-
-A diagnostic experiment should distinguish the remaining hypotheses with
-bounded, non-secret observations before spending another real attempt. A useful
-failed test can identify a specific rejection and verify cleanup; it does not
-establish product acceptance. Count side effects at their actual admission
-boundary: one Run may contain multiple provider requests, concurrent work already
-authorized before a rejection differs from work authorized afterward, and HTTP
-status alone is not authentication or model-completion evidence. Formal models
-and synthetic fixtures retain their stated assumptions; neither substitutes for
-the affected live compatibility observation.
+Keep local source checkpoints distinct from live-service campaigns and release
+decisions: a coherent, locally verified change can land with its remaining
+external gates explicitly recorded rather than accumulating unrelated work in one
+working tree. Any live-provider or deployment campaign requires explicit operator
+scope (bounded Run count, allowed effects, and stop conditions), and diagnostic
+experiments should isolate specific hypotheses and verify cleanup without
+treating HTTP status or a partial fixture check as product acceptance.
 
 ## Stage ordering
 

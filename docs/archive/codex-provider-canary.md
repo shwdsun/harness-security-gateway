@@ -1,5 +1,7 @@
 # Runtime-owned provider canary
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Implemented **2026-09-10 UTC** as an opt-in local experiment. The
 [fifth controlled Run](#fifth-real-run--2026-09-10) completed real native
 inference, a tool-written marker and local delivery with joined cleanup.
@@ -25,7 +27,7 @@ paths. Docker also joins before removal. Failed joins retain cleanup responsibil
 and durable occupancy. Recovery only cleans the old Run; it never creates or
 opens an endpoint. Private CA keys exist only in the runtime owner's memory.
 Public CA files/stale directories are retained as private evidence, not reuse
-or resume capabilities. The [formal mapping](../formal/recovery/README.md#runtime-owner-resources-2026-09-10)
+or resume capabilities. The [formal mapping](../../formal/recovery/README.md#runtime-owner-resources-2026-09-10)
 explicitly excludes endpoint quiescence from the existing mock model's proof.
 
 The tagged fixed Runner uses the existing native adapter plus the pinned Unix

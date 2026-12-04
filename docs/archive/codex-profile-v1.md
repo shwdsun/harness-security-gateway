@@ -1,5 +1,7 @@
 # Codex Profile v1
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Status: **sealed contract; blocked and not selectable**
 
 This document freezes the first Codex-specific runtime contract without
@@ -43,7 +45,7 @@ The contract ID `codex.chatgpt-personal-v1` names the candidate combination; it
 does not add another remotely selectable Target field. This table is not a
 successful Manifest matcher: every valid TargetManifest v1 has a nonempty
 `state_ref`, while this profile forbids persistent Runner `/state`.
-[TargetManifest v2](target-manifest.md) now represents that difference.
+[TargetManifest v2](../target-manifest.md) now represents that difference.
 `Contract.MatchTarget` and the [offline candidate preflight](codex-candidate-preflight.md)
 implement total matching and local binding diagnostics; they are not an
 executable resolver or a revision-security pin. The current

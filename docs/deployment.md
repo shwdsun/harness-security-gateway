@@ -23,31 +23,20 @@ protocol behavior remain authoritative in [architecture.md](architecture.md),
 | --- | --- | --- | --- |
 | Offline witness | production decoders, policy, service, and Core store with synthetic input | none required | five narrow deterministic security properties |
 | Local mock runbook | fake Connector, `agentd`, `sandboxd`, rootless Docker, and one mock Runner container per Run | no platform/model credential; a controlled registry may be needed before execution | protocol, persistence, and local runtime integration under the runbook's stated limits |
-| Opt-in fixed Codex experiment | fake Connector, ordinary `agentd`, opt-in `sandboxd` and fixed native Runner | dedicated provider credential and explicitly approved fixed upstream operations | one controlled local Run passed on 2026-09-11; manual provisioning, not production acceptance |
-| Real Discord to Codex | fixed experimental isolated profile; no supported installer | dedicated platform and provider credentials | [one bounded deployment passed on October 19](real-service-acceptance-2026-10-19.md); no general support or production claim |
+| Archived V3 Codex experiment | fake Connector, ordinary `agentd`, opt-in `sandboxd` (`sandboxd/codex-v1`) and fixed native Runner | dedicated provider credential and explicitly approved fixed upstream operations | dated 2026-09-11 credential-exposed local observation (see [historical archive](archive/README.md)); not current or supported |
+| Real Discord to Codex | fixed experimental isolated profile; no supported installer | dedicated platform and provider credentials | bounded fixed-deployment verification only (see [implementation status](implementation-status.md#credential-isolation) and the [evidence index](evidence/README.md)); no general support or production claim |
 
 Use `make demo-security` for the first path. Use the
 [local mock runbook](runbook.md) for the second. The runbook is deliberately
 manual: its checks are part of the experiment and must not be hidden by an
 installer.
 
-The [controlled provider canary](codex-provider-canary.md) is a separate opt-in
-experiment, omitted from the default build. It requires pinned local artifacts,
-explicit prerequisites and authorization for real credential/provider effects.
-Four real Runs failed on **2026-09-10**; the fifth completed native inference,
-a tool-written marker and local delivery at **21:52–21:53 UTC**, with
-independently observed cleanup. These remain experimental observations, not a
-supported production deployment; see the [dated results](codex-provider-canary.md#fifth-real-run--2026-09-10).
-
-The subsequent [fixed Codex startup configuration](codex-daemon-startup.md)
-wires that template into the existing `sandboxd` behind an explicit build
-switch. It supplies scope export, read-only local artifact checks and explicit
-enrollment. A separately authorized
-[ordinary-service Run with fake ingress](codex-daemon-startup.md#first-ordinary-service-run--2026-09-11)
-passed on **2026-09-11 00:47 UTC**, including a native reply, tool marker and
-local delivery. Independent cleanup/source/history checks passed at **00:48 UTC**.
-Both services then remained stopped. These observations leave the production
-placement gates below open.
+Earlier opt-in credential-exposed V3 experiments—including the controlled
+provider canary and fixed `sandboxd` startup checks—are omitted from the
+default build and preserved in the [historical archive](archive/README.md).
+Those dated observations leave production placement gates open and do not
+satisfy credential isolation; see [implementation status](implementation-status.md)
+for current readiness.
 
 The default local mock path retains v1 resumable Runner state. An explicit
 `sandboxd/v3` no-state example and a build-time fixed `new-only` mock artifact
@@ -55,11 +44,13 @@ are also available; see the [optional runbook path](runbook.md#optional-v3-no-st
 Both use the same control plane and runtime adapter. The new path has local
 fake-runtime and real child-process tests, not a new live-container attestation.
 
-A private experimental vertical slice may prove that a Discord message can
-reach an installed Codex CLI. Such connectivity evidence does not turn the
-public mock implementation into a deployable target and does not establish the
-service-identity, container, credential, egress, or teardown boundaries listed
-as open gates.
+Dated private vertical-slice experiments proved that a Discord message can
+reach an installed Codex CLI and return a verified reply (see
+[implementation status](implementation-status.md) and the
+[evidence index](evidence/README.md), alongside earlier V3 records in the
+[historical archive](archive/README.md)). Such connectivity evidence does not
+turn the default mock implementation into a deployable target or generalize
+beyond those exact tested artifacts and environments.
 
 ## Intended topology
 
@@ -133,7 +124,7 @@ The image and immutable TargetManifest select this combination. Adding a
 harness therefore adds a reviewed Runner artifact and target revision, not a
 vendor branch in `agentd` and not a message-selectable plugin.
 
-The [Codex v3 candidate](codex-profile-v3.md) fixes the native companion host,
+The [Codex Profile v3](archive/codex-profile-v3.md) candidate fixes the native companion host,
 package manifest and bundled helpers with the CLI. Its reusable configuration
 and pre-readiness package checks are implemented; it has no approved production
 image or target. Package composition and native settings belong to this
@@ -141,13 +132,13 @@ versioned artifact, while local credential/workspace mappings remain separate
 operator inputs. System sandbox prerequisites require environment evidence;
 the package recipe never changes host security settings.
 
-The [Codex V4 candidate](codex-profile-v4.md) uses a distinct isolated Runner
+The [Codex Profile v4](codex-profile-v4.md) candidate uses a distinct isolated Runner
 artifact. Reusable provider auth and the fixed trusted refresh helper stay in
 the Owner domain; the Runner receives a Run-scoped channel and non-secret local
 auth representation. Native CLI, launcher, companion host and helper artifacts
 require immutable installation, separate from service-owned mutable storage.
 Bounded synthetic native and failure scopes have evidence. A fixed deployment
-passed [real-service acceptance on October 19](real-service-acceptance-2026-10-19.md),
+passed [real-service acceptance on October 19](evidence/real-service-acceptance-2026-10-19.md),
 including qualified natural-renewal and finite real-token observations.
 The existing `deploy/codex` bundle describes V3 and does not package or approve
 this isolated-authentication candidate. Completing the credential-isolated
@@ -264,27 +255,25 @@ select such a bundle.
 ## Why there is no turnkey deployment yet
 
 A Compose file or one-shot install script would currently imply decisions that
-the repository has not proved: production UID/group ownership, secret
-provisioning, registry trust, a real Codex image, provider authentication,
-provider-versus-tool egress, cancellation, descendant cleanup, and a durable
-Discord cursor/spool. Hiding those choices would make the prototype easier to
-start but harder to assess safely.
+have not yet been proved for general operation: production packaging and
+approved Codex image distribution, cross-UID host service ownership and secret
+provisioning, registry trust, repeatable installation, upgrades, and rollback,
+and live-traffic quota calibration. Hiding those choices would make the
+prototype easier to start but harder to assess safely.
 
-The [offline fixed-target bundle](../deploy/codex/README.md) now provides a
-bounded assembly recipe, pinned measured native inputs and review-only separate
-service-identity templates. It compiles host services without network acquisition
-and creates no account, credential, runtime or service. The corresponding socket
-directory preparation supports the documented `02710` layout without changing
-private data permissions. Repeated assembly, source provenance and live identity
-isolation are distinct claims; see the recipe's evidence and activation gates.
-An [offline native identity witness](../internal/localhttp/testdata/identity-witness/README.md)
-passed on **2026-09-11 at 04:29 UTC** with distinct kernel UIDs, synthetic state
-and the production Unix transport. It establishes the tested Linux permission
-and peer-authentication layout inside one rootless container. It does not
-establish host service accounts, a new runtime owner or credential transition.
-The scoped fake-ingress witness above and the separately scoped October 19
-private-Discord experiment are complete. Production deployment remains open.
-A turnkey installer becomes appropriate
-after that exact path has repeatable provisioning, rollback, and adversarial
-evidence. Until then, use the credential-free flows or an explicitly scoped
-fixed-Codex experiment, preserving each manual precondition as observable evidence.
+The [offline fixed-target bundle](../deploy/codex/README.md) provides a bounded
+V3 assembly recipe, pinned measured native inputs, and review-only separate
+service-identity templates (including `02710` socket-directory preparation)
+without network acquisition or creating any account, credential, runtime, or
+service; repeated assembly, source provenance, and live identity isolation
+remain separate gates. Separately, the
+[offline native identity witness](../internal/localhttp/testdata/identity-witness/README.md)
+checks distinct kernel UIDs, Linux permission boundaries, and production Unix
+peer authentication inside one rootless container using synthetic state, without
+establishing host service accounts, a new runtime owner, or credential
+transitions. Even with the bounded experimental results recorded in
+[implementation status](implementation-status.md), production deployment remains
+open. A turnkey installer becomes appropriate only after that exact path has
+repeatable provisioning, rollback, and adversarial evidence. Until then, use the
+credential-free flows or an explicitly scoped fixed-Codex experiment,
+preserving each manual precondition as observable evidence.

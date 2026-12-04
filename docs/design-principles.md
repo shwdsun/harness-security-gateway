@@ -167,14 +167,11 @@ AI-assisted development follows the same authority rule as the product:
   finding is accepted;
 - model agreement never authorizes a design change by itself.
 
-The development interaction also has an acceptance boundary. Complete available
-implementation, verification and recovery preparation before requiring an
-operator handoff; an installation dependency does not block ordinary debugging.
-Count manual steps and rework across the objective, and redesign a workflow
-that repeatedly returns unfinished agent work to its operator. Functional
-success, security acceptance and process compliance are separate outcomes.
-The [engineering case study](engineering-case-study.md) connects these choices
-to inspectable evidence and recent research, without claiming measured speedup.
+Functional success, security acceptance, and operational predictability are
+evaluated separately; complete local implementation, verification, and recovery
+preparation before any live-service handoff. The
+[engineering case study](evidence/engineering-case-study.md) connects these
+design choices to inspectable evidence and recent research.
 
 ## Change test
 
@@ -216,6 +213,7 @@ Primary references:
   <https://research.google/pubs/an-introduction-to-googles-approach-for-secure-ai-agents/>.
 
 The references are intellectual and empirical precedent, not a formal proof or
-a production certification. Current implementation evidence and unproved gates
-remain authoritative in `implementation-status.md`; product scope and non-goals
-remain authoritative in `positioning.md` and `architecture.md`.
+a production certification. Current implementation evidence and open gates
+remain authoritative in [implementation status](implementation-status.md);
+product scope and non-goals remain authoritative in
+[positioning.md](positioning.md) and [architecture.md](architecture.md).

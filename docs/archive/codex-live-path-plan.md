@@ -1,9 +1,11 @@
 # Codex live-path implementation and acceptance plan
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Reviewed against local source and dated evidence on **2026-09-10 UTC**.
 This is a delivery plan. The real target remains **blocked**; no image,
 credential, runtime configuration or deployment is authorized by this document.
-[Implementation status](implementation-status.md) remains authoritative.
+[Implementation status](../implementation-status.md) remains authoritative.
 
 The runtime-owned synthetic delivery unit is now implemented and fault-tested.
 The [controlled real-provider canary](codex-provider-canary.md) has a fixed
@@ -28,7 +30,7 @@ parser and authority/cleanup boundaries. A diagnostic prefix must not become
 an acceptance rule, and no additional real Run is automatically authorized.
 Discord and deployment composition follow provider acceptance.
 
-Apply the [content evolution and verification contract](content-evolution-and-verification.md)
+Apply the [content evolution and verification contract](../content-evolution-and-verification.md)
 while connecting this path: preserve the content extension boundary, record
 affected guarantees, reuse unchanged evidence and consolidate acceptance. This
 does not add media implementation or a new research stage to the current delivery.
@@ -38,10 +40,10 @@ does not add media implementation or a new research stage to the current deliver
 | Boundary | Evidence available | Limit |
 | --- | --- | --- |
 | Exact admission, durable replay and disclosure destination | Existing `agentpolicy`, `agentservice`, Core store and protocol tests | Deployment identities and a Discord transport are separate |
-| Immutable enrollment/proof and target composition | [Strict service registration](../internal/sandboxservice/authority.go), [enrolled target storage](../internal/sandboxstore/credential_target.go) and their tests | The opt-in canary exercised one real-source enrollment and a same-source generation transition on 2026-09-10; production enrollment/configuration remains absent |
-| Run credential reopen, revocation, release and startup retirement | [Credential consumer](../internal/sandboxcontroller/credential.go), [execution tests](../internal/sandboxcontroller/credential_execution_test.go), [native handoff case](../internal/sandboxcontroller/credential_integration_linux_test.go) | Native synthetic enrollment/service/controller/Docker/HRP composition passed at 2026-09-09 10:24 UTC; subsequent real-source handoffs occurred only in the four failed opt-in Runs, with normal configuration still blocked |
+| Immutable enrollment/proof and target composition | [Strict service registration](../../internal/sandboxservice/authority.go), [enrolled target storage](../../internal/sandboxstore/credential_target.go) and their tests | The opt-in canary exercised one real-source enrollment and a same-source generation transition on 2026-09-10; production enrollment/configuration remains absent |
+| Run credential reopen, revocation, release and startup retirement | [Credential consumer](../../internal/sandboxcontroller/credential.go), [execution tests](../../internal/sandboxcontroller/credential_execution_test.go), [native handoff case](../../internal/sandboxcontroller/credential_integration_linux_test.go) | Native synthetic enrollment/service/controller/Docker/HRP composition passed at 2026-09-09 10:24 UTC; subsequent real-source handoffs occurred only in the four failed opt-in Runs, with normal configuration still blocked |
 | Bounded synthetic provider requests | [Responses consumer](codex-control-boundary.md#completed-synthetic-consumer-witness), [Core/native composition](codex-control-boundary.md#core-ingress-and-focused-native-fault-witnesses) | Native command/readback and scoped Core delivery passed under the tagged synthetic V3 template; separate real canaries remain unsuccessful, and production transport separation is unestablished |
-| Cleanup before public terminal and durable occupancy release | [Cleanup](../internal/sandboxcontroller/cleanup.go), [publication tests](../internal/sandboxcontroller/publication_test.go), [formal recovery pilot](../formal/recovery/README.md), [native owner recovery](codex-control-boundary.md#native-owner-crash-and-recovery-witnesses) | A live owner holds the physical source lock through cleanup; SIGKILL loses that lock, so retirement and durable occupancy fence recovery until exact removal and publication |
+| Cleanup before public terminal and durable occupancy release | [Cleanup](../../internal/sandboxcontroller/cleanup.go), [publication tests](../../internal/sandboxcontroller/publication_test.go), [formal recovery pilot](../../formal/recovery/README.md), [native owner recovery](codex-control-boundary.md#native-owner-crash-and-recovery-witnesses) | A live owner holds the physical source lock through cleanup; SIGKILL loses that lock, so retirement and durable occupancy fence recovery until exact removal and publication |
 | V3 package, native host and one-agent capacity | [V3 configuration and canary](codex-profile-v3.md) | Measured cached package, not authenticated image provenance |
 | V3 file write / command execution | Offline guest passes at 2026-09-09 04:23 / 05:00 UTC | Temporary guest compatibility profile, mapped package owner and read-only mount |
 | V3 IP network control/deny pair | Offline guest pass at 2026-09-09 05:28 UTC | New IP sockets and local HTTP; no provider mediation or Unix/inherited-FD claim |
@@ -53,22 +55,22 @@ host attestations, public CI results or production approval.
 
 ## Where the real path stops today
 
-[Config.ResolveTargetAuthority](../internal/sandboxconfig/authority.go) accepts
-only the configured closed mock profile. The [sandboxd constructor](../cmd/sandboxd/main.go)
+[Config.ResolveTargetAuthority](../../internal/sandboxconfig/authority.go) accepts
+only the configured closed mock profile. The [sandboxd constructor](../../cmd/sandboxd/main.go)
 uses that resolver and does not wire `WithCredentialBindings`.
-The default [Docker runtime](../internal/dockerruntime/runtime.go) rejects unsupported
+The default [Docker runtime](../../internal/dockerruntime/runtime.go) rejects unsupported
 profiles and constructs network-none containers with no credential mount.
 An explicit `codexintegration` constructor now exercises the optional
-[controller CredentialRuntime interface](../internal/sandboxcontroller/types.go)
+[controller CredentialRuntime interface](../../internal/sandboxcontroller/types.go)
 with an opaque, one-Create held-source handoff. Its consumer independently
 verifies the mounted object and releases the bootstrap before exposing HRP.
 `HeldSource` still exposes neither bytes nor an FD/mount path. The constructor's
 pin denotes only the frozen offline fixture, not real-provider authority.
 
-The candidate entrypoint exists, but [the default build](../Makefile) omits it
+The candidate entrypoint exists, but [the default build](../../Makefile) omits it
 and only the mock image recipe is present. Changing the example image digest
 or removing one profile rejection would leave the other obligations unmet.
-The eight [offline diagnostic blockers](../internal/codexcandidate/check.go)
+The eight [offline diagnostic blockers](../../internal/codexcandidate/check.go)
 therefore remain unchanged. The following is their complete work mapping:
 
 | Diagnostic blocker | Remaining implementation or acceptance | Delivery dependency |

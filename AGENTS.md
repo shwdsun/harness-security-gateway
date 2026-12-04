@@ -38,17 +38,18 @@ repository. Human maintainers own scope, security claims, and release decisions.
   artifact-acquisition boundaries.
 - `docs/access-control.md`: authorization model and falsification cases.
 - `docs/connector-protocol.md` and `docs/runner-protocol.md`: wire contracts.
-- `docs/codex-profile-v1.md`: sealed, blocked first-Codex runtime contract and
-  its enablement gates.
-- `docs/codex-profile-v2.md`: sealed, blocked private-messaging behavior
-  profile and its native Codex instruction mapping.
-- `docs/codex-profile-v3.md`: blocked native tool-package template, startup
-  checks and component/runtime evidence boundaries.
 - `docs/codex-profile-v4.md`: experimental owner-only auth/runtime contract,
-  dated fixed-deployment acceptance and remaining support limits.
+  dated fixed-deployment acceptance, and remaining support limits.
 - `docs/discord-connector.md`: the private Discord Connector's ingress,
-  identity, delivery and credential contract.
+  identity, delivery, and credential contract.
 - `docs/runbook.md`: local mock execution.
+- `docs/evidence/` and `docs/archive/`: verification reports, case study, and
+  comparison suite (`docs/evidence/`); preserved history and superseded v1–v3
+  profiles (`docs/archive/codex-profile-v1.md` through `v3.md`) and experiments
+  (`docs/archive/`).
+- `docs/codebase-map.md`: binary and `internal/` package layout.
+- `CONTRIBUTING.md`: human contributor workflow, verification tiers, and PR red
+  lines.
 
 Code and deterministic evidence outrank prose if they disagree. Report the
 disagreement; do not silently expand a claim to make documentation pass.
@@ -60,6 +61,20 @@ disagreement; do not silently expand a claim to make documentation pass.
   terms on first use and link `docs/concepts.md`. Qualify versions by protocol,
   profile, configuration or store. Keep current readiness separate from dated
   history, and organize reader routes through `docs/README.md`.
+- Preserve the 3-tier documentation layout (`docs/`, `docs/evidence/`,
+  `docs/archive/`) and SSOT: `docs/implementation-status.md` for current
+  readiness, dates, and support limits; `docs/evidence/` for dated verification
+  reports and artifact manifests; `docs/archive/` for chronological logs and
+  superseded contracts.
+- Do not duplicate readiness summaries, Go patch histories, or chronological
+  campaign logs into `README.md`, `docs/positioning.md`, `docs/milestones.md`,
+  or active normative specs; link to `docs/implementation-status.md` or
+  `docs/evidence/` instead.
+- Consolidate scope limits into dedicated sections rather than scattering
+  repetitive defensive disclaimers mid-paragraph, and avoid compressed
+  missing-space typos (e.g., fused month or keyword+digit artifacts).
+- Run `make docs-check` after documentation edits to verify links, anchors,
+  index coverage, and hygiene.
 - This repository is the sole write surface for product code, tests, and public
   specifications. Private review, runtime, credential, and host-evidence trees
   stay outside it and must never overwrite its product source.

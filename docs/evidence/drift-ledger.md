@@ -1,17 +1,20 @@
 # Drift ledger
 
-Current-state output of the trace test defined in
-[first-principles.md](first-principles.md). Every mechanism is asked which
+Dated package-audit output of the trace test defined in
+[first-principles.md](../first-principles.md). Every mechanism is asked which
 axiom it serves and through which forced consequence, and is labelled
 `necessary`, `chosen`, `expired`, `orphan`, or — for a consequence with no
 mechanism — `missing`.
 
-**This file is replaced, not appended.** It records what is true now. Accumulated
-history belongs in [implementation-status.md](implementation-status.md); a
-ledger that grows chronologically has stopped being a ledger.
-
-Measured 2026-09-14 against the repository at that time; the F5 entries were
-revised on 2026-09-16 after the credential rotation witness ran.
+> **Snapshot scope (2026-09-14 through 2026-10-01):** Measured 2026-09-14
+> against the repository at that time, with `F5` entries revised on 2026-09-16
+> after the credential rotation witness ran and the `F7` entry updated through
+> 2026-10-01. In design, the ledger is replaced rather than appended as a
+> chronological log (accumulated history belongs in
+> [implementation-history.md](../archive/implementation-history.md)); for
+> subsequent experimental [Codex Profile v4](../codex-profile-v4.md) (`F7` /
+> `CRED-01`) bounded acceptance and current open gates, see
+> [implementation status](../implementation-status.md#credential-isolation).
 
 ## Method and its limit
 
@@ -179,7 +182,7 @@ allowed header — so a random placeholder may not survive. A custom-provider
 overlay was measured on 2026-09-09 but an API-key result cannot stand in for a
 subscription-login credential. This is research, not wiring.
 
-The [2026-09-17 bounded work package](credential-isolation-plan.md) narrows this
+The [2026-09-17 bounded work package](../archive/credential-isolation-plan.md) narrows this
 direction to an offline compatibility gate, owner-only credential/refresh
 obligations and focused acceptance. It is a design candidate, not a resolved gap.
 
@@ -194,10 +197,10 @@ F7/CRED-01 stays open and the deployed profile keeps its exposed classification.
 are now implemented, with fixed-native evidence for owner-only recovery and
 client-local refresh. The old exposed executable still uses the mounted source.
 Remaining work is isolated profile/runtime/startup/artifact wiring plus combined
-and real acceptance; [current scope](credential-isolation-plan.md#per-run-provider-authentication--2026-09-27).
+and real acceptance; [current scope](../archive/credential-isolation-plan.md#per-run-provider-authentication--2026-09-27).
 This component result neither closes F7/CRED-01 nor reclassifies the old profile.
 
-**2026-10-01 update:** [V4](codex-profile-v4.md) adds opt-in owner-only runtime
+**2026-10-01 update:** [V4](../codex-profile-v4.md) adds opt-in owner-only runtime
 wiring with a separate profile/schema/pin, disposable local seed verification,
 pre-Create readiness and helper-absence startup gate. It remains a blocked
 candidate: complete native runtime/receiver, Runner secrecy and real acceptance

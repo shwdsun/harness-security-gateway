@@ -11,10 +11,10 @@ for record lifetimes and the independently versioned protocols and profiles.
 The intended Harness Security Gateway boundary owns transport, identity,
 durable routing, Run lifecycle, and containment. A selected harness would own
 reasoning, tools, harness-specific skills, and any internal subagents. The
-default build uses the deterministic mock Runner. An explicit opt-in
-[fixed Codex startup path](codex-daemon-startup.md) now connects the validated
-native template to the same daemon/controller; production and messaging-platform
-targets remain disabled.
+default build uses the deterministic mock Runner; experimental isolated Codex
+execution is defined in [Codex Profile v4](codex-profile-v4.md) behind an
+explicit build flag. See [implementation status](implementation-status.md) for
+current readiness.
 
 The intended deployment has a persistent messaging entrypoint and task store.
 Harness processes are created for individual tasks and are not permanent agents.
@@ -95,54 +95,6 @@ runner-other image  -> thin HRP adapter -> another harness
 
 Adding a harness means adding a reviewed image and target manifest. It does not
 add a daemon, change Connector semantics, or create a dynamic plugin registry.
-
-## Possible target evolution (not implemented)
-
-The following long-term target model is a design candidate, separate from the
-V1 code and wire contracts above:
-
-```text
-exact Subject -> Binding -> Cell -> 0..1 current Instance -> sequential Runs
-```
-
-The `Binding`, not the Cell, is the authority edge. Future remote control is an
-explicit closed action grant on one exact
-`(Connector, actor, conversation) -> Cell` Binding. A message never supplies a
-Cell ID, target/revision, provider, path, image, command, credential, setup kind,
-or options. Core resolves the exact Binding and fixed Cell, then intersects the
-grant with current durable state and any action-specific operator policy.
-
-The accepted future remote candidates are deliberately narrow:
-
-- `cell.pause` stops new admission only. It does not cancel an active Run,
-  destroy bytes, or authorize remote resume;
-- `instance.provision` has zero remote parameters and may consume only an
-  immutable Cell-scoped `ProvisionPolicy` naming one exact approved
-  TargetRevision plus fixed quota/cooldown bounds. It requires a short-lived,
-  one-use confirmation consumed atomically with the lifecycle mutation;
-- `auth.begin` has zero remote parameters and may start only the Cell's fixed,
-  manifest-named setup kind. For a browser/device-login flow, provider-side
-  human approval remains the credential-grant step. At most one SetupSession is
-  active per Instance, with bounded expiry and cooldown.
-
-These actions are absent from V1 and require a new reviewed schema after Cell,
-Operation, and Instance exist. Remote Instance destroy, Cell resume, grant
-mutation, revision selection, mounts, packages, credentials, configuration, and
-shell/root access remain outside the accepted remote surface.
-
-No general control-menu entity is required. `/status` or an equivalent typed
-read may return a small derived set of currently applicable inline actions, but
-the presentation, buttons, and action IDs grant nothing. Every selected action
-is re-authorized from the exact Binding and durable state. The one-use provision
-confirmation prevents accidents, replay, and stale UI; it is not a second trust
-factor against a compromised Connector or platform account.
-
-Normal maintenance remains operator-owned configuration, controlled restart,
-new image/TargetRevision, and reviewed offline procedure. A future
-`MaintenanceSession` is reserved only as a disabled-by-default, local-only
-break-glass boundary with exact Instance generation, exclusive writer lane,
-durable audit, and persistent `operator_modified` taint. It never appears in
-the message UI and never implies safe host-root access.
 
 ## Persistence and concurrency
 
@@ -337,23 +289,23 @@ recreated by a host reboot.
   freezing one trusted resolver result per entry and checking its exact scope
   against the manifest. Compiled ingress policy supplies an independent six-field
   scope projection. Default sandbox configuration resolves credential-free
-  locked-down mocks and retains their historical base pins. The explicit
-  `sandboxd/codex-v1` path uses its separately checked owner/artifact/provider
-  runtime pin and already enrolled exact scope. A configuration check never
-  enrolls; the local enrollment mode and normal daemon share global ownership.
-  The caller's non-credential authority resolution remains a separate obligation.
-  Controller startup retires
-  occupied generations before cleanup; idle generations remain enrolled. For
-  fresh admitted Runs the controller now compares Run-derived enrollment/proof
-  with frozen scope and local binding, holds/revalidates the source, and closes
+  locked-down mocks and retains their historical base pins. The archived V3
+  `sandboxd/codex-v1` startup path and its 2026-09-11 fake-ingress run are
+  preserved in [archive/codex-daemon-startup.md](archive/codex-daemon-startup.md#first-ordinary-service-run--2026-09-11);
+  the active experimental isolated-auth path is [Codex Profile v4](codex-profile-v4.md)
+  (`sandboxd/codex-isolated-v2`), which uses its separately checked
+  owner/artifact/launcher/provider runtime pins and already-enrolled exact
+  scope. A configuration check never enrolls; the local enrollment mode and
+  normal daemon share global ownership. Controller startup retires occupied
+  generations before cleanup; idle generations remain enrolled. For fresh
+  admitted Runs, the controller compares Run-derived enrollment/proof with
+  frozen scope and local binding, holds/revalidates the source, and closes
   physical locks before durable publication/release. Failed validation retires
   the Run's generation; uncertain close retains occupancy until restart recovery.
-  Synthetic integration and scoped native/real-source canaries are exercised.
-  One [ordinary-service Run with fake ingress](codex-daemon-startup.md#first-ordinary-service-run--2026-09-11)
-  passed on 2026-09-11, including enrollment, native completion, tool marker,
-  local delivery and independent cleanup. Complete production image, source
-  lifecycle, context and deployment acceptance remain open. See
-  [credential source lifecycle](credential-source-lifecycle.md);
+  See [implementation status](implementation-status.md) for current bounded
+  real-service evidence and remaining production gates, and
+  [credential source lifecycle](credential-source-lifecycle.md) for generation
+  and occupancy semantics;
 - one writable Run is allowed per workspace in the MVP;
 - changing harness or target revision starts a new harness session;
 - `agentd` reconciles durable running Runs before claiming newer queued work;
@@ -366,7 +318,7 @@ recreated by a host reboot.
   resolution for that Run. No Codex-specific publication branch exists.
   Controller/store fault tests prove this ordering with fake runtimes, not
   actual container quiescence. Exact-image detached-descendant canaries remain
-  required before enabling Codex. Already-public legacy terminal history is
+  required before enabling production Codex. Already-public legacy terminal history is
   not retroactively withheld; the internal direct-terminal store API is
   retained for legacy/offline callers but cannot bypass an existing candidate;
 - before its one allowed container-create call, `sandboxd` durably records a
@@ -454,7 +406,7 @@ generic `internal` must never be interpreted as permanent denial.
 
 `sandboxd` to a runner container uses HRP/1 over pipes. The runner never receives
 a control-plane socket and cannot request additional authority. See
-`runner-protocol.md`.
+[runner-protocol.md](runner-protocol.md).
 
 ## Container and credential policy
 
@@ -494,78 +446,44 @@ arbitrary content. A future auth/egress proxy must therefore mediate the
 permitted operation and credential, not merely compare destination names; its
 canaries and claim must still acknowledge any unavoidable provider data path.
 
-The first planned Codex target is an explicit exception: it will use ChatGPT
-subscription login and must be labelled `credential-exposed-personal` unless a
-canary proves model-controlled tools cannot read reusable login state. OpenAI's
-Codex authentication documentation says ChatGPT sign-in provides subscription
-access, uses a browser flow, and caches reusable credentials locally in either
-`auth.json` or the OS credential store. Therefore a future local binding, keyed
-by the exact workspace and auth-profile refs, must resolve the login state
-outside Core, Connector, Workspace, messages, logs, and the user's general home
-directory. That scope key does not make a Target, Binding, Cell, or future
-Instance a confidentiality boundary; cross-actor overlap must be rejected by
-deployment validation unless the operator explicitly declares a shared domain.
-Exact slot ownership, storage, refresh, revocation, and SetupSession handling
-remain release gates; read-only mounting alone is not a confidentiality claim.
-See <https://developers.openai.com/codex/auth>.
+Any Codex profile that leaves reusable ChatGPT subscription login state
+readable by container tools must be classified `credential-exposed-personal` (see
+<https://developers.openai.com/codex/auth>). Local credential bindings must
+remain keyed by exact workspace and auth-profile refs and resolved outside Core,
+Connector, Workspace, messages, logs, and the user's general home directory.
+That scope key does not make a Target, Binding, or future Cell/Instance a
+confidentiality boundary; cross-actor overlap must be rejected by deployment
+validation unless the operator explicitly declares a shared domain. Read-only
+mounting alone is not a confidentiality claim, and exact slot ownership,
+storage, refresh, revocation, and future SetupSession handling remain explicit
+gates.
 
-The first candidate storage shape is now narrower than a persistent auth
-directory. A prior local CLI 0.148 probe observed helper aliases, bundled
-skills, locks, and other mutable runtime state under `CODEX_HOME` even for an
-ephemeral execution; the selected 0.151 candidate and final image must repeat
-that residue/context canary rather than inherit the observation. `CODEX_HOME`
-is therefore writable but disposable per Run. Only the dedicated profile's
-`auth.json` may be a refreshable file bind inside that temporary directory;
-the user's normal Codex home and the directory containing it are never mounted.
-`CODEX_SQLITE_HOME` points to separate private Run tmpfs so state/log/goals/
-memory/queue databases do not persist with the credential. The inner tool
-environment does not inherit either path. The credential-free adapter now
-creates or attests the home as an owner-only `0700` non-symlink directory and
-allows no entry other than an owner-only, single-link regular `0600`
-`auth.json`; it cannot prove that the file is the reviewed bind rather than
-ambient state. This is a reviewed candidate contract, not implemented
-authority: mount-type enforcement, file-bind refresh, exact write residue,
-credential reachability, system-skill injection, revocation, and teardown must
-all pass against the digest-pinned image before the profile can enter a
-TargetRevision. Persisting the whole `CODEX_HOME` is explicitly rejected.
+The superseded V1–V3 candidates (such as [Codex Profile v3](archive/codex-profile-v3.md))
+operated under that `credential-exposed-personal` model: they kept `CODEX_HOME`
+disposable per Run (rejecting persistence of the whole directory), placed
+mutable runtime/SQLite state under a separate private tmpfs `CODEX_SQLITE_HOME`,
+hid both paths from the inner tool environment, and attested an owner-only
+`0700` non-symlink `CODEX_HOME` containing at most an owner-only, single-link
+regular `0600` `auth.json`—leaving reusable credentials reachable from container
+tools.
 
-`codex-profile-v1.md` now freezes this candidate as a sealed, fingerprinted
-contract: CLI 0.151.0 for the selected platform and binary digest,
-`gpt-5.6-sol` with explicit `medium` reasoning, a ChatGPT auth-file delivery
-mechanism whose concrete local slot remains unresolved, mediated provider
-control traffic, no persistent Runner `/state`, an empty customization
-allow-set, and output release only after outer quiescence. The contract digest
-excludes the local slot ref, slot generation, resolved source identity, and
-token bytes. It is not yet the complete revision authority: the separate
-[TargetManifest v2](target-manifest.md) now represents the closed `none` versus
-`persistent(ref)` Runner-state choice and the explicit v3 local mock path
-integrates it under a new resolved fingerprint domain. Real provider profiles
-remain rejected. A future provider-specific resolver must combine the
-contract with resolved policy/auth/network content, any nontrivial skill
-content, and the complete local credential binding under a new fingerprint
-domain while preserving the legacy and v2 mock fingerprints. The strict store
-entrypoint now composes enrolled source/generation/proof and exact scope with a
-caller-supplied non-credential authority pin in one registration transaction;
-it does not implement that provider resolver or attest its input's completeness.
-The service/daemon now use a single startup authority resolver and strict batch
-registration, with the public configuration refusing every unsupported profile.
-See [credential TargetRevision composition](credential-source-enrollment.md#implemented-credential-targetrevision-composition).
-The current runtime continues to reject the expressible Codex projection.
+The active experimental isolated-auth Codex candidate is defined in
+[Codex Profile v4](codex-profile-v4.md) behind an explicit build flag. Unlike the
+earlier `credential-exposed-personal` layout that mounted a real `auth.json` into
+the Runner, Profile v4 keeps reusable provider credentials inside trusted
+authentication software outside the Runner and gives the container only a
+disposable local authentication representation and task-scoped provider channel.
+See [implementation status](implementation-status.md#credential-isolation) for
+bounded real-service evidence and remaining support limits.
 
-The [offline candidate preflight](codex-candidate-preflight.md) implements only
-total matching and local configuration/metadata diagnostics. Its distinct
-candidate digest is deliberately not a revision-security pin; its local
-`hgwctl` report is always execution-blocked and is consumed by no daemon. It
-neither supplies missing executable mediation content nor grants a credential
-lease. This keeps diagnostic configuration separate from runtime admission.
-
-`codex-profile-v2.md` preserves that blocked authority envelope but composes
-one exact private-messaging instruction profile at Codex's documented
-developer-instruction layer. It reports adapter `0.2.0-new-only` and is intended
-for a distinct `project-codex-r2` experimental revision. Validated Run input
-remains byte-exact stdin; Connector/Core/HRP do not wrap it, and the bounded
-exact-CLI canary observes it as a user-role part. This does not close the
-existing system/managed-context, image, credential, egress, or quiescence gates.
+Across targets, [TargetManifest v2](target-manifest.md) models the closed `none`
+versus `persistent(ref)` Runner-state choice under its own resolved fingerprint
+domain, and [credential TargetRevision composition](credential-source-enrollment.md#implemented-credential-targetrevision-composition)
+binds enrolled source/generation/proof and exact scope together with the
+non-credential authority pin in one registration transaction while public default
+configuration refuses unsupported profiles. Superseded Codex profiles v1–v3 and
+the offline candidate preflight diagnostics are preserved in
+[the historical archive](archive/README.md).
 
 ## Explicit non-goals
 
@@ -577,7 +495,56 @@ existing system/managed-context, image, credential, egress, or quiescence gates.
 - vector memory;
 - orchestration of agents or subagents;
 - using remote text to grant or approve arbitrary command-level authority; this
-  does not prohibit the separately pre-authorized closed Cell actions above;
+  does not prohibit the separately pre-authorized closed Cell actions in
+  [the future-target appendix](#appendix-possible-future-target-evolution-not-implemented);
 - V1 attachments, deploy, push, or host workspace writes. A future reviewed
   closed media union may carry bounded digest-verified opaque blobs, never paths
   or message-selected fetch authority.
+
+## Appendix: Possible future target evolution (not implemented)
+
+The following long-term target model is a design candidate, separate from the
+V1 code and wire contracts above:
+
+```text
+exact Subject -> Binding -> Cell -> 0..1 current Instance -> sequential Runs
+```
+
+The `Binding`, not the Cell, is the authority edge. Future remote control is an
+explicit closed action grant on one exact
+`(Connector, actor, conversation) -> Cell` Binding. A message never supplies a
+Cell ID, target/revision, provider, path, image, command, credential, setup kind,
+or options. Core resolves the exact Binding and fixed Cell, then intersects the
+grant with current durable state and any action-specific operator policy.
+
+The accepted future remote candidates are deliberately narrow:
+
+- `cell.pause` stops new admission only. It does not cancel an active Run,
+  destroy bytes, or authorize remote resume;
+- `instance.provision` has zero remote parameters and may consume only an
+  immutable Cell-scoped `ProvisionPolicy` naming one exact approved
+  TargetRevision plus fixed quota/cooldown bounds. It requires a short-lived,
+  one-use confirmation consumed atomically with the lifecycle mutation;
+- `auth.begin` has zero remote parameters and may start only the Cell's fixed,
+  manifest-named setup kind. For a browser/device-login flow, provider-side
+  human approval remains the credential-grant step. At most one SetupSession is
+  active per Instance, with bounded expiry and cooldown.
+
+These actions are absent from V1 and require a new reviewed schema after Cell,
+Operation, and Instance exist. Remote Instance destroy, Cell resume, grant
+mutation, revision selection, mounts, packages, credentials, configuration, and
+shell/root access remain outside the accepted remote surface.
+
+No general control-menu entity is required. `/status` or an equivalent typed
+read may return a small derived set of currently applicable inline actions, but
+the presentation, buttons, and action IDs grant nothing. Every selected action
+is re-authorized from the exact Binding and durable state. The one-use provision
+confirmation prevents accidents, replay, and stale UI; it is not a second trust
+factor against a compromised Connector or platform account.
+
+Normal maintenance remains operator-owned configuration, controlled restart,
+new image/TargetRevision, and reviewed offline procedure. A future
+`MaintenanceSession` is reserved only as a disabled-by-default, local-only
+break-glass boundary with exact Instance generation, exclusive writer lane,
+durable audit, and persistent `operator_modified` taint. It never appears in
+the message UI and never implies safe host-root access.

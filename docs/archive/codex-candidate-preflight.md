@@ -1,5 +1,7 @@
 # Offline Codex candidate preflight
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Status: **implemented, local-only, always blocked for execution**.
 
 This is a configuration diagnostic, not another deployment control plane.
@@ -11,7 +13,7 @@ consume it either.
 
 ## Use
 
-After `make build`, copy the [V3 tools example](../config/codex-tools-candidate.example.json)
+After `make build`, copy the [V3 tools example](../../config/codex-tools-candidate.example.json)
 to an operator-owned regular file, mode `0600` (a non-group/other-writable
 `0644` file is also accepted). Keep local paths and slot names private. For
 example, once a private operator directory already exists:
@@ -23,7 +25,7 @@ install -m 0600 config/codex-tools-candidate.example.json /private/operator/code
 
 Replace the illustrative destination with your actual private directory.
 The shipped image digest and paths are placeholders, not a runnable target.
-The [older V2 example](../config/codex-candidate.example.json) remains unchanged
+The [older V2 example](../../config/codex-candidate.example.json) remains unchanged
 for compatibility. V3's fixed package and native settings are documented in
 [the tool-package template](codex-profile-v3.md).
 Default checking reads only this configuration, so nonexistent workspace and
@@ -80,7 +82,7 @@ candidate with unchanged JSON order and diagnostic digest. That package also
 contains an isolated Linux held-file primitive; this diagnostic never calls it.
 The sandbox store separately implements durable generation/occupancy records
 with synthetic authority. This diagnostic neither enrolls nor consults them;
-see [credential lifecycle](credential-source-lifecycle.md). No generic credential
+see [credential lifecycle](../credential-source-lifecycle.md). No generic credential
 catalog or new daemon is introduced.
 
 ## What inspection proves—and does not

@@ -179,9 +179,10 @@ rare duplicate platform message remains possible.
 - Buttons, native commands, and delivery receipts retain their separate
   requirement for a reviewed closed union after a second real platform
   demonstrates the common semantics.
-- Cell lifecycle/setup actions cannot appear in Connector v1. They require a
-  new reviewed protocol only after Cell, Operation, action-specific policy, and
-  lifecycle evidence exist. A platform menu is optional derived presentation,
-  never an authority or a prerequisite for those semantics.
+- Cell lifecycle/setup actions ([future target model](architecture.md#appendix-possible-future-target-evolution-not-implemented))
+  cannot appear in Connector v1. They require a new reviewed protocol only after
+  Cell, Operation, action-specific policy, and lifecycle evidence exist. A
+  platform menu is optional derived presentation, never an authority or a
+  prerequisite for those semantics.
 - Connector deployment (container or systemd sandbox) is not represented in
   this protocol.

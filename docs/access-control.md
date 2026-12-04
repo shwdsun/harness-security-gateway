@@ -23,8 +23,9 @@ sender/conversation allowlists. Requirement priorities (`P0`–`P2`) below use t
 > provisioning are still deployment gates. Run-derived disclosure and exact
 > two-plane session scope, bounded one-use session lifecycle, and sandbox
 > historical runner-state ownership are implemented. Production deployment
-> evidence, real-provider canaries, and the complete deny audit remain release
-> blockers.
+> evidence, bounded deny audit, and real-target continuity validation remain
+> open gates (see [implementation status](implementation-status.md) for current
+> bounded isolated-host Discord experiments).
 
 ## 1. Decision
 
@@ -88,43 +89,6 @@ Configuration loading rejects duplicate `(connector, actor, conversation,
 action)` bindings, so an authorization lookup can never merge two grants or
 choose between ambiguous targets.
 
-### Possible future Cell-scoped delegation boundary — not V1
-
-A future revision may consider remote `cell.pause`, zero-parameter
-`instance.provision`, and `auth.begin`, but only for exact Bindings explicitly
-configured for those actions and their fixed Cell. This design candidate does
-not add those actions to `Ximplemented`, `agentd/v3`, the current Binding
-fingerprint, or Connector v1.
-
-The Cell is not a principal and is never merely "trusted." A future request is
-authorized only when its endpoint Connector, actor, conversation, and closed
-action exactly match one operator-authored Binding. The request carries no Cell
-ID, target/profile/revision, provider, credential, setup kind, path, command, or
-options. Core resolves the Cell and then requires:
-
-- for `cell.pause`, an explicit action grant and compatible current state;
-- for `instance.provision`, an explicit action grant, one immutable
-  Cell-scoped `ProvisionPolicy`, lifecycle/quota/cooldown checks, and a
-  short-lived one-use confirmation consumed atomically with the mutation;
-- for `auth.begin`, an explicit action grant, an Instance that needs auth, one
-  fixed manifest setup kind, one-active-session exclusion, expiry/cooldown, and
-  writer exclusion. No remote `auth.complete` or credential input exists.
-
-The same-channel provision confirmation prevents accidents, retained-event
-replay, and stale UI; it is not a second trust factor against a compromised
-Connector or authorized platform account. The subscription/device-login
-`auth.begin` path need not add another confirmation while provider-side human
-approval is still required; a future setup kind with material begin-time
-effects or no external approval must require a one-use confirmation or local
-arming permit.
-
-A menu is optional presentation, not policy. A future status response may show
-only currently applicable inline actions, but every click is a new typed event
-and is fully re-authorized. A compromised Connector can forge every granted
-action for all of its Bindings and read their replies; strict per-Connector
-identity, small grants, audit receipts, quotas, cooldowns, and expiry bound but
-do not erase that residual.
-
 `binding_id` is only a human-readable label. Authority and session identity use:
 
 ```text
@@ -143,11 +107,10 @@ part of the fingerprint because neither changes the binding's authority.
 
 `policy_revision` is a domain-separated hash of the complete canonical
 authorization relation: Connector identities, their configured peer UIDs and
-self actors, the closed
-`run.create` action, and every authority-bearing binding field. Ordering,
-human binding labels, socket paths, timeout/lease values, and capacity limits
-do not change it because they do not change this authorization relation. It
-identifies agentd's authorization policy only. sandboxd
+self actors, the closed `run.create` action, and every authority-bearing binding
+field. Ordering, human binding labels, socket paths, timeout/lease values, and
+capacity limits do not change it because they do not change this authorization
+relation. It identifies agentd's authorization policy only. sandboxd
 independently and durably pins the target revision's security semantics; the two
 authorities are correlated by `run_id`, `target_id`, and `target_revision`, not
 collapsed into one misleading shared hash.
@@ -201,9 +164,9 @@ Each Connector has a separate socket directory. A workable deployment layout is
 an agentd-owned, Connector-group directory mode `2710` and an agentd-created
 socket mode `0660`. The code derives `0660` for a distinct configured peer UID
 and `0600` for the same-UID development profile. Group execute permits
-traversal to the known socket; the
-Connector cannot list, create, rename, or replace directory entries. sandboxd's
-socket follows the same pattern and admits only the agentd identity.
+traversal to the known socket; the Connector cannot list, create, rename, or
+replace directory entries. sandboxd's socket follows the same pattern and admits
+only the agentd identity.
 
 As of **2026-09-11**, both daemon startup paths inspect the pre-provisioned
 distinct-UID parent through `localhttp.PrepareSocketParent`: listener-owned,
@@ -528,12 +491,14 @@ frozen limits cannot be reconstructed. Core v7 likewise refuses a v6 lineage
 that already contains duplicate live scopes. No migration guesses, rewrites,
 or deletes this evidence.
 
-The mock Target exercises `opaque_resume`, but the first real Discord + Codex
-TargetRevision remains `new_only` until dedicated-identity/path provisioning,
+The mock Target exercises `opaque_resume`, while real Discord + Codex
+TargetRevisions remain `new_only` until dedicated-identity/path provisioning,
 real lifecycle-limit/reset evidence, provider-auth/runtime canaries, bounded
-deny audit, and the isolated-host plus private-Discord experiments are complete.
-Provider authentication belongs to the separate auth profile; changing a
-target revision starts a new harness session.
+deny audit, and isolated-host/private-Discord continuity experiments complete
+(see [implementation status](implementation-status.md) for current bounded
+`new_only` real-service evidence). Provider authentication belongs to the
+separate auth profile; changing a target revision starts a new harness
+session.
 
 ## 9. Target authority, time, and lifecycle
 
@@ -638,10 +603,9 @@ reach the socket to present one. StartRun replay is already handled by durable
 `run_id` plus a full immutable request fingerprint.
 
 Use authenticated channels rather than adding bearer tokens if the boundary
-changes.
-Reconsider mTLS/channel-bound grants only when sandboxd or a Runner becomes
-remote, a broker stores and forwards requests, multiple issuers exist, or a
-delegate must prove authority it cannot mint itself. `decision_id`,
+changes. Reconsider mTLS/channel-bound grants only when sandboxd or a Runner
+becomes remote, a broker stores and forwards requests, multiple issuers exist,
+or a delegate must prove authority it cannot mint itself. `decision_id`,
 `policy_revision`, and `binding_fingerprint` may cross the execution protocol as
 audit evidence, but sandboxd must not treat unverified evidence as permission.
 
@@ -726,66 +690,48 @@ A hit is evidence of a broken deterministic boundary. A miss is reported only
 as “no boundary violation observed for model/version/corpus,” never as a
 security percentage or proof that the harness obeys instructions.
 
-## 15. Current implementation delta
+## 15. Open gaps and deferred work
 
-| Area | Current state | Required change |
-|---|---|---|
-| Strict versioned wire DTOs | Implemented | Keep; remove or reject unimplemented action semantics centrally |
-| Actor/conversation authorization | Implemented as one exact `(Connector, actor, conversation) -> TargetRevision` binding and pure evaluator; exhaustive cross-product tests deny every unbound pair | Keep target selection and generic action arrays absent |
-| Event hashing/replay | Endpoint Connector is in the v2 digest; bounded allow receipts, inline eviction, monotone horizons, and `EVENT_EXPIRED` are implemented; Core schema v3 version-tags legacy receipt comparison, schema v4 adds immutable EBA evidence, and schema v5 derives delivery scope without minting new v1 receipts | Add only a bounded deny counter/ring after its evidence schema is agreed; denies remain transient and have no per-key receipt |
-| Target revision authority | Implemented: semantic and local authority revision pin | Keep; add only operational startup validation if useful |
-| Deadline bounds | Implemented on agentd and target execution contexts | Expose effective outcome in audit; no new permission mechanism |
-| Uncertain Create recovery | Implemented with persistent intent and no second Create | Keep `interrupted`; extend experiments |
-| Uncertain terminal classification | Implemented across classifier, centralized terminal commit, Store typed guard, and SQLite v4 trigger; dirty v3 rows are refused | Run crash-injection experiments; do not weaken the invariant |
-| Local peer authentication | Linux pre-decode exact-UID gate implemented for Connector→agentd and agentd→sandboxd; mismatches are byte-silent and credential-mechanism failure is daemon-fatal | Provision dedicated UIDs/groups and validate `2710` path prefixes plus inherited `0660` group ownership before claiming cross-identity isolation |
-| Outbound disclosure | Implemented: destination exists only on the immutable parent Run; delivery creation is atomic with `FinishRun`; every outbox authorization/read path joins the Run | Keep replacement-SQL source guard and fail-closed legacy gate; operational notifications require a separate operator-only design |
-| Core session scope | Immutable six-field key plus schema-v7 one-nonterminal-Run fence and offline lock-fenced Binding reset; lifecycle code gate complete | Keep the real target `new_only` until identity/path deployment, lifecycle-limit/reset, provider-auth/runtime canary, deny-audit, and isolated-host/private-Discord experiment evidence pass |
-| sandbox session scope | Exact ref/target/revision/digest binding plus schema-v7 one-use, age/turn, successor, and one-live enforcement | Keep the digest control-plane-only and retain non-enumerating mismatch behavior |
-| Historical runner-state ownership | Implemented in sandbox schema v6: whole-registry atomic registration, immutable ref/path-digest/TargetRevision owners, existing-unowned-path refusal, owner-required Run admission, and fail-closed target-bearing legacy migration | Record deployment evidence and a reviewed cold-migration procedure |
-| Persistent disk/queue bounds | Operator-required receipt, queued/nonterminal Run, pending-delivery, retained-input, and SQLite page bounds are implemented | Calibrate values/page headroom with Discord experiments and add bounded deny audit |
-| Policy decision audit | Accepted Runs immutably store binding fingerprint and policy revision; legacy terminal Runs remain explicitly without EBA evidence and legacy non-terminal state blocks Core schema v4 upgrade | Add closed-reason bounded deny ledger; do not retain denied message text |
+Current capability status, dated real-service evidence, and milestone gating
+(`M0`–`M3`) live in [implementation status](implementation-status.md) and the
+[delivery roadmap](milestones.md). No new platform or harness is added before
+the deterministic P0 gates pass; the open security and operational gaps in the
+authorization boundary are:
 
-## 16. Implementation order
+- **Dedicated cross-UID deployment evidence:** provisioning distinct service
+  identities and groups, validating `2710` socket-parent path prefixes and
+  inherited `0660` socket ownership on the target host before claiming
+  cross-identity isolation.
+- **Bounded deny audit and outcome visibility:** adding a closed-reason bounded
+  deny counter/ring ledger without retaining denied message text or creating
+  per-key deny receipts, and exposing the effective bounded deadline outcome in
+  audit. Non-Run operational notifications, if ever needed, require a separate
+  operator-only path rather than weakening Run-derived outbox joins.
+- **Cold migration and ownership evidence:** documenting deployment evidence
+  and a reviewed offline/cold migration procedure for historical
+  target-bearing pre-v6 sandbox stores (and preserving fail-closed pre-DDL
+  refusal for unmigrated legacy state).
+- **Quota and headroom calibration:** calibrating persistent queue, retained
+  input/audit byte, and SQLite page headroom bounds under realistic Discord
+  traffic experiments alongside the bounded deny audit.
+- **Real-target session continuity gate:** keeping real Discord + Codex
+  targets `new_only` until dedicated cross-identity deployment, lifecycle-limit
+  and offline reset evidence, provider-auth/runtime canaries, bounded deny
+  audit, and isolated-host/private-Discord continuity experiments complete.
+- **P1 conditional gates (before a second actor or any egress profile):**
+  cross-actor confidentiality-domain mount validation, richer audit retention,
+  explicit revocation semantics, safe outbound mention policy, and optional
+  operational target startup validation.
+- **P2 deferred work (only upon real demand):** exact-Binding remote/chat
+  session reset, trusted dynamic groups, a general policy engine (see
+  Section 11), or ACP-backed harness session/permission adapters. Even then,
+  `auth.begin` may trigger only a fixed sandbox-owned `SetupSession` (not
+  remote credential authority), `ACP` may reduce Runner adapter work without
+  replacing ingress authorization, Run lifecycle, or disclosure enforcement, and
+  message-supplied or message-selected targets, credentials, and runtime
+  options remain outside the boundary.
 
-No new SNS platform or harness is added before these gates pass.
-
-1. **Implemented:** `agentd/v3`, direct exact bindings, canonical
-   policy/fingerprint code, exhaustive `Authorize()` tests, and immutable Run
-   allow evidence.
-2. **Code implemented:** mandatory Linux `SO_PEERCRED` authentication and
-   `agentd/v3`/`sandboxd/v2` peer UID configuration. **Deployment pending:**
-   dedicated service identities, validate-only directory provisioning, and
-   path-prefix/socket ownership evidence.
-3. **Implemented:** Core admission/Run evidence, hard persistent quotas, and
-   Run-derived outbox destination authority with a fail-closed v4→v5 migration.
-4. **Implemented in code:** uncertain-create terminal precedence and sandbox
-   schema-v6 durable historical runner-state ownership. Target-bearing pre-v6
-   stores require a reviewed cold migration.
-5. **Session lifecycle code complete:**
-   target-authored age/turn limits, one-live-Run-per-scope on both stores,
-   one-use refs, mandatory successors, invalid/expired fail-closed behavior,
-   offline Binding-scoped reset, and deterministic multi-turn/queue-horizon
-   evidence. Keep the real Discord + Codex target `new_only` until identity/path
-   deployment, lifecycle-limit/reset, provider-auth/runtime canary, deny-audit,
-   and isolated-host/private-Discord experiment evidence are complete.
-6. Run deterministic authorization, persistence, crash, and runtime gates on the
-   isolated test VM.
-7. Only after a clean report, run the Discord + Codex adversarial bake-off.
-
-P1, before a second actor or any egress profile: confidentiality-domain
-validation, richer audit retention, explicit revocation design, safe outbound
-mention policy, and operational target startup validation.
-
-P2, only upon real demand: remote/chat reset for an exact Binding, trusted
-dynamic groups, a general policy engine, or ACP-backed harness
-session/permission adapters.
-Message-supplied or message-selected targets, execution credentials, and runtime
-options remain outside the boundary. A pre-authorized zero-parameter
-`auth.begin` may trigger only a fixed sandbox-owned SetupSession; it is not
-remote credential authority. ACP may reduce Runner adapter work; it does not
-replace ingress authorization, Run lifecycle, or disclosure enforcement.
-
-## 17. References
+## 16. References
 
 - NIST SP 800-162, ABAC definition and considerations:
   <https://www.nist.gov/publications/guide-attribute-based-access-control-abac-definition-and-considerations-0>
@@ -794,3 +740,40 @@ replace ingress authorization, Run lifecycle, or disclosure enforcement.
 - Cedar policy language reference: <https://docs.cedarpolicy.com/>
 - Open Policy Agent philosophy and enforcement model:
   <https://www.openpolicyagent.org/docs/philosophy>
+
+## Appendix: Possible future Cell-scoped delegation (not V1)
+
+A future revision may consider remote `cell.pause`, zero-parameter
+`instance.provision`, and `auth.begin`, but only for exact Bindings explicitly
+configured for those actions and their fixed Cell. This design candidate does
+not add those actions to `Ximplemented`, `agentd/v3`, the current Binding
+fingerprint, or Connector v1.
+
+The Cell is not a principal and is never merely "trusted." A future request is
+authorized only when its endpoint Connector, actor, conversation, and closed
+action exactly match one operator-authored Binding. The request carries no Cell
+ID, target/profile/revision, provider, credential, setup kind, path, command, or
+options. Core resolves the Cell and then requires:
+
+- for `cell.pause`, an explicit action grant and compatible current state;
+- for `instance.provision`, an explicit action grant, one immutable
+  Cell-scoped `ProvisionPolicy`, lifecycle/quota/cooldown checks, and a
+  short-lived one-use confirmation consumed atomically with the mutation;
+- for `auth.begin`, an explicit action grant, an Instance that needs auth, one
+  fixed manifest setup kind, one-active-session exclusion, expiry/cooldown, and
+  writer exclusion. No remote `auth.complete` or credential input exists.
+
+The same-channel provision confirmation prevents accidents, retained-event
+replay, and stale UI; it is not a second trust factor against a compromised
+Connector or authorized platform account. The subscription/device-login
+`auth.begin` path need not add another confirmation while provider-side human
+approval is still required; a future setup kind with material begin-time
+effects or no external approval must require a one-use confirmation or local
+arming permit.
+
+A menu is optional presentation, not policy. A future status response may show
+only currently applicable inline actions, but every click is a new typed event
+and is fully re-authorized. A compromised Connector can forge every granted
+action for all of its Bindings and read their replies; strict per-Connector
+identity, small grants, audit receipts, quotas, cooldowns, and expiry bound but
+do not erase that residual.

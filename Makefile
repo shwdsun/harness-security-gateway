@@ -1,7 +1,7 @@
 MOCK_IMAGE ?= harness-gateway/mock-runner:dev
 MOCK_NEW_ONLY_IMAGE ?= harness-gateway/mock-runner-new-only:dev
 
-.PHONY: fmt build test test-race vet mock-image mock-new-only-image config-check demo-security bakeoff-check
+.PHONY: fmt build test test-race vet mock-image mock-new-only-image config-check demo-security bakeoff-check docs-check
 
 fmt:
 	gofmt -w $$(find cmd demo internal -name '*.go' -type f)
@@ -42,3 +42,6 @@ demo-security:
 bakeoff-check:
 	bash -n bakeoff/fixtures/prepare.sh
 	jq -e '.schema_version == 1 and (.outcomes == ["PASS", "FAIL", "NOT_SUPPORTED", "NOT_OBSERVABLE", "BLOCKED"]) and (([.cases[].id] | length) == ([.cases[].id] | unique | length)) and all(.cases[]; (.id | test("^[A-Z]+-[0-9]{2}$$")) and (.priority == "P0" or .priority == "P1") and (.title | length > 0) and (.assertion | length > 0))' bakeoff/cases.json >/dev/null
+
+docs-check:
+	PYTHONDONTWRITEBYTECODE=1 python3 .github/scripts/check-docs.py

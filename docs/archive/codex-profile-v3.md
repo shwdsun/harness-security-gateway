@@ -1,5 +1,7 @@
 # Codex Profile v3: fixed native tool package
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Status: **implemented candidate configuration, execution blocked**.
 Observed on **2026-09-09 UTC**. No approved image, real-provider target or
 production deployment is supplied by this profile.
@@ -27,7 +29,7 @@ remains inside Codex.
 | CLI entrypoint | `/opt/hsg/codex/bin/codex` |
 | Contract SHA-256 | `8bbae8b91929e32c4eca53270716c35e03999ec03d535f7011a088472b80ce50` |
 
-The [closed contract](../internal/codexprofile/tools_v3.go) binds all the
+The [closed contract](../../internal/codexprofile/tools_v3.go) binds all the
 artifacts below. V1/v2 contract bytes, fingerprints, adapter identities and
 invocations remain unchanged. V3 adds a zero-omitted contract member and a
 separate fingerprint domain. Its candidate cannot mix V2's adapter or policy.
@@ -54,7 +56,7 @@ prerequisites; these six files are not a complete Runner image.
 
 ## Configuration ownership and defaults
 
-[MessagingToolsConfig](../internal/codexadapter/adapter.go) is the executable
+[MessagingToolsConfig](../../internal/codexadapter/adapter.go) is the executable
 template. These fixed overrides are added to the existing V2 restrictions:
 
 ```toml
@@ -97,7 +99,7 @@ current documentation describes this old binary.
 
 ## Reusable preparation
 
-Use the [V3 candidate example](../config/codex-tools-candidate.example.json)
+Use the [V3 candidate example](../../config/codex-tools-candidate.example.json)
 for new configuration work. Only operator-owned workspace/credential mappings,
 the future approved image digest and new revision are deployment inputs.
 Do not expose them to messages or copy credentials into the package.
@@ -143,7 +145,7 @@ go build -trimpath -buildvcs=false \
   -o /private/build/codex-tools-runner ./cmd/codex-tools-runner
 ```
 
-Before emitting HRP readiness, the [startup guard](../internal/codexadapter/tools_package.go)
+Before emitting HRP readiness, the [startup guard](../../internal/codexadapter/tools_package.go)
 requires the exact six-file tree, directory safety, ordinary single-link files,
 sizes, execute bits and hashes. Missing, changed, extra, symlinked, hardlinked,
 group/other-writable or special files are rejected. The entire package must be
@@ -157,7 +159,7 @@ file-to-exec handoff, image provenance or production approval.
 
 ## Focused verification and remaining gate
 
-[TestCodexToolsConfiguration](../internal/codexadapter/tools_canary_linux_test.go)
+[TestCodexToolsConfiguration](../../internal/codexadapter/tools_canary_linux_test.go)
 uses the actual V3 adapter, launcher, pinned bundle and bundled model catalog.
 It requires an externally established PID-1 namespace with only active
 loopback, an owned writable scratch directory and `HSG_CODEX_TOOLS_CANARY=1`.

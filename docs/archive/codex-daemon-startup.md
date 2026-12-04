@@ -1,5 +1,7 @@
 # Fixed Codex target in sandboxd
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. For current status and the active isolated Codex contract, see [implementation status](../implementation-status.md) and [Codex Profile v4](../codex-profile-v4.md).
+
 Status, **2026-09-11**: opt-in startup, explicit enrollment and restart
 composition are implemented with deterministic tests. The
 [first ordinary-service Run](#first-ordinary-service-run--2026-09-11) passed
@@ -14,7 +16,7 @@ provider selector, or remote credential operation.
 
 ## Closed configuration and authority
 
-[`sandboxd.codex.example.json`](../config/sandboxd.codex.example.json) is a
+[`sandboxd.codex.example.json`](../../config/sandboxd.codex.example.json) is a
 placeholder template, not a ready configuration. `sandboxd/codex-v1` requires:
 
 - exactly one V3 Codex target, one workspace and one credential slot/generation;
@@ -53,7 +55,7 @@ Use Linux/amd64 and the reviewed local rootless runtime/storage prerequisites.
 The direct runtime endpoint remains `/run/user/<effective-uid>/docker.sock`;
 no ambient Docker context, remote endpoint, image pull or host-policy change is
 performed. Provision the native-ext4 credential slot separately, under its
-[source/enrollment contract](credential-source-enrollment.md). Credentials
+[source/enrollment contract](../credential-source-enrollment.md). Credentials
 must not come from the ordinary personal harness home or enter source control.
 
 Build the opt-in executable from the reviewed source and retain its hash:
@@ -251,7 +253,7 @@ recorded in the implementation status. This consumes one separately
 authorized Run.
 
 The next deployment work is prepared in the
-[offline bundle and service-identity templates](../deploy/codex/README.md).
+[offline bundle and service-identity templates](../../deploy/codex/README.md).
 Assembly reuses the measured native tuple, compiles services and records hashes;
 it performs no enrollment or activation. Distinct-UID socket directories must
 be provisioned separately and are inspected without automatic permission repair.

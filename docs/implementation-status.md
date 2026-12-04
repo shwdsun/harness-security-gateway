@@ -1,135 +1,118 @@
 # Current implementation status
 
-Snapshot: **2026-10-21**. HSG is in early development. The source implements a
-personal messaging gateway, but a supported real Discord-to-Codex installation
-is not ready. [Core concepts](concepts.md) define the names and evidence language
-used here; [deployment paths](deployment.md) give prerequisites.
+Snapshot: **2026-10-21** (pre-alpha). The local offline demonstration and simulated
+container workflow are runnable today, while a supported real Discord-to-Codex
+installation is not ready; see [core concepts](concepts.md) and [deployment paths](deployment.md).
 
-## What you can run
+## What you can run today
 
 | Workflow | Prerequisites | What it demonstrates |
 | --- | --- | --- |
-| Offline security demonstration, `make demo-security` | Go; no Docker or platform/provider credentials | Five specific authorization, crash-persistence and duplicate-event properties using actual gateway code |
-| [Local mock workflow](runbook.md) | Go, `jq`, a directly owned rootless Docker daemon and a prepared image with a repository digest | Gateway-to-container execution with a simulated harness, durable task state and cleanup |
+| Offline security demonstration (`make demo-security`) | Go (1.26.10+ or 1.27.3+); no Docker or platform/provider credentials | Five specific authorization, crash-persistence, and duplicate-event properties using actual gateway code |
+| [Local mock runbook](runbook.md) | Go, `jq`, a directly owned rootless Docker daemon, and a prepared image with a repository digest | Gateway-to-container execution with a simulated harness, durable task state, and cleanup |
 
-The **mock** harness returns controlled test output rather than asking a model
-to perform work. These are development examples with stated limits.
-
-The Discord connector and Codex integration have code and experimental evidence.
-Real execution is available only through explicit experimental build and
-provisioning paths. No supported production installer or approved production
-Codex image is supplied.
+The mock harness returns controlled test output rather than asking a model to work,
+and both workflows are development examples with stated limits. Real Discord and Codex
+execution requires explicit experimental builds and provisioning; no supported
+production installer or approved Codex image is supplied.
 
 ## Implemented capabilities
 
 | Area | Implemented behavior | Limit of the claim |
 | --- | --- | --- |
 | Authorization | Exact connector/sender/conversation/action rules; strict message decoding; immutable target reference on acceptance | A compromised connector can assert facts within its configured rules; trusted deployment identities still matter |
-| Durable task state | Atomic acceptance, event deduplication, dispatch and recorded outcomes | Duplicate suppression depends on receipt retention and the same non-rolled-back database lineage |
+| Durable task state | Atomic acceptance, event deduplication, dispatch, and recorded outcomes | Duplicate suppression depends on receipt retention and the same non-rolled-back database lineage |
 | Reply delivery | Destination derived from the task; durable delivery state and acknowledged chunk progress across restart | A crash or lost response between platform acceptance and local receipt storage may duplicate an unrecorded chunk |
-| Execution lifecycle | One-task containers, workspace ownership, cancellation and reconciliation of uncertain creation or cleanup | Automatic tests use controlled runtimes; native observations apply only to their named environment and artifacts |
+| Execution lifecycle | One-task containers, workspace ownership, cancellation, and reconciliation of uncertain creation or cleanup | Automated tests use controlled runtimes; native observations apply only to their named environment and artifacts |
 | Harness continuity | Bounded one-use private session references for targets supporting continuity | Current experimental Codex targets use a fresh harness session for each task |
-| Credential lifecycle | Explicit enrollment, generation binding, source verification, retirement and occupancy tracking | Lifecycle bookkeeping alone does not hide readable authentication from task tools |
-| Discord connector | Exact platform identity normalization, durable polling cursor, reply splitting and rate-limit pacing | One fresh real task and independent reply passed with Go 1.26.10 artifacts on October 21; general deployment support remains open |
-| Experimental Codex isolation | Trusted authentication owner, task-scoped provider mediation and disposable local client representation | October 21 renewed artifact/compatibility and finite token observations; qualified natural-renewal evidence remains dated October 19; not universal secrecy or production approval |
+| Credential lifecycle | Explicit enrollment, generation binding, source verification, retirement, and occupancy tracking | Lifecycle bookkeeping alone does not hide readable authentication from task tools |
+| Discord connector | Exact platform identity normalization, durable polling cursor, reply splitting, and rate-limit pacing | One fresh real task and independent reply passed with Go 1.26.10 artifacts on October 21; general deployment support remains open |
+| Experimental Codex isolation | Trusted authentication owner, task-scoped provider mediation, and disposable local client representation | Bounded real-service checks passed on October 19–21 for one fixed deployment (natural-renewal evidence is dated October 19); does not establish general support or universal secrecy |
 
-See [architecture](architecture.md), [access control](access-control.md) and the
-[Discord contract](discord-connector.md) for precise mechanisms. Changed images
-or deployment inputs require renewed validation of affected boundaries.
+See [architecture](architecture.md), [access control](access-control.md), and the
+[Discord contract](discord-connector.md) for precise mechanisms; changed images or
+deployment inputs require renewed boundary validation.
 
 ## Credential isolation
 
-The requirement is that task-controlled tools cannot recover reusable model-
-provider credentials from files, environment, process state, protocol traffic,
-logs or retained sessions.
+**Requirement & design:** Task-controlled tools must not recover reusable
+model-provider credentials from files, environment, process state, protocol traffic,
+logs, or retained sessions. The isolated-authentication candidate, **Codex Profile v4**
+([codex-profile-v4.md](codex-profile-v4.md)), holds real credentials in trusted software
+outside the Runner; automated tests and scoped experiments exercise its native client,
+authentication substitution, renewal, cancellation, and owner recovery with controlled provider data.
 
-Earlier real Codex experiments mounted authentication that tools could read.
-They demonstrated useful execution under that weaker arrangement. They do not
-satisfy credential isolation.
+**Current bounded real-service evidence:**
 
-The current [isolated-authentication candidate](codex-profile-v4.md), technically
-called **Codex Profile v4**, keeps real authentication in trusted software
-outside the Runner. Automated tests and scoped experiments exercise its native
-client, authentication substitution, renewal, cancellation and owner recovery
-with controlled provider data. A [bounded real-service acceptance](real-service-acceptance-2026-10-19.md)
-passed on October 19 for fixed artifacts in one private experimental deployment.
-It completed one authorized task, verified the actual Discord reply, observed
-containment and cleanup, and supported accepted natural renewal through an
-in-place access-token change. Renewal is a qualified inference, not a captured
-upstream authentication exchange.
+- **2026-10-21 (Go 1.26.10, 06:27 UTC):** Seven rebuilt project Go executables passed
+  installed-hash checks, sampled live service-executable checks, a fresh task,
+  independent Discord reply, containment, finite passive token scan, and cleanup after
+  fixing [`GO-2026-6809`](https://pkg.go.dev/vuln/GO-2026-6809). This supersedes the
+  separate 05:43 UTC Go 1.26.9 verification (which missed a security patch floor and was
+  blocked by fresh main CI); the corrected artifacts passed their own new task, and
+  neither October 21 task observed an access-token or source-content change
+  ([2026-10-21 verification](evidence/real-service-verification-2026-10-21.md)).
+- **2026-10-19 (Go 1.26.7):** One fixed private experimental deployment passed bounded
+  acceptance for credential-isolated messaging (`M1` / `CRED-01`), combining a real
+  authorized task, verified Discord reply, containment, cleanup, bounded passive
+  real-token scans, qualified natural-renewal inference (an in-place access-token change
+  under trusted-owner assumptions, not a captured upstream auth exchange), and unchanged
+  synthetic mechanism and failure evidence ([2026-10-19 acceptance](evidence/real-service-acceptance-2026-10-19.md)).
+- Earlier real Codex experiments exposed readable authentication to workspace tools; they
+  showed useful execution under that weaker arrangement and do not satisfy credential isolation.
 
-[October 21 verification](real-service-verification-2026-10-21.md) rebuilt seven
-project Go executables with Go 1.26.10, checked installed hashes and sampled the
-actual service executables, then completed one fresh task and independent reply
-with containment and cleanup at 06:27 UTC. The earlier 05:43 UTC Go 1.26.9 result
-remains separate historical evidence: the first check missed a security patch
-floor, and fresh main CI blocked completion on GO-2026-6809. The corrected
-artifacts received their own new task rather than inheriting the earlier pass.
-Neither October 21 task observed source-content or access-token change; the
-qualified October 19 renewal inference keeps its original scope.
+**Scope and limits:**
 
-The real-token witness found no exact matches in its bounded live and retained
-surfaces. It did not intercept active protocol streams or scan every raw tool
-argument, response or discarded diagnostic. Earlier synthetic mechanism and
-failure-path results retain their dates and assumptions; the linked result
-explains which unchanged source and artifacts support their reuse.
+- Passive token scans found no exact matches in sampled live and retained surfaces, but
+  did not intercept active protocol streams or scan every raw tool argument, response, or discarded diagnostic.
+- Earlier synthetic mechanism and failure-path results retain their dates and assumptions;
+  linked reports explain which unchanged sources and artifacts support their reuse.
+- Acceptance applies strictly to the named profile, exact artifacts, and tested deployment
+  under their trust assumptions; this does not approve new deployments, prove universal
+  credential secrecy, or enable production use.
 
-The integrated acceptance criteria remain:
+**Integrated acceptance criteria** (see [credential-isolated messaging criteria](milestones.md#credential-isolated-messaging)
+and [identifier meanings](concepts.md#planning-test-and-design-identifiers) for `M1` goal vs. `CRED-01` test roles):
 
 1. Useful Codex work and replies through the intended private Discord path.
 2. Reusable credentials remaining inaccessible to task-controlled tools.
 3. Required credential renewal and persistence through the trusted owner.
-4. Correct cancellation, crash recovery and final cleanup for the accepted
-   artifacts and deployment.
-
-These criteria define the [credential-isolated messaging delivery goal](milestones.md#credential-isolated-messaging).
-Historical references call that goal `M1`; its test of whether task tools can
-extract reusable provider credentials is
-`CRED-01`. [Identifier meanings](concepts.md#planning-test-and-design-identifiers)
-explain their distinct roles. On October 19, the combined real-path, mechanism
-and failure-path evidence was accepted for that goal and test **only for the
-named profile, exact artifacts and tested deployment**, under their stated trust
-assumptions. This does not approve a new deployment or establish universal secrecy.
+4. Correct cancellation, crash recovery, and final cleanup for the accepted artifacts and deployment.
 
 ## Dated evidence
 
 | Date | Observation | Scope |
 | --- | --- | --- |
-| 2026-09-10 | A controlled real-provider task completed with a tool-written marker, local delivery and independent cleanup checks | [Provider experiment](codex-provider-canary.md#fifth-real-run--2026-09-10); earlier failures retained; reusable credentials exposed to the Runner |
-| 2026-09-11 | One task through ordinary services completed using simulated message ingress | [Fixed startup experiment](codex-daemon-startup.md#first-ordinary-service-run--2026-09-11); separate from a real Discord deployment |
-| 2026-09-16 | Two sequential private Discord text tasks completed with replies and sequential container cleanup | Earlier credential-exposed profile, one host and bounded tasks; earlier failed repeat retained |
-| 2026-10-07 | The isolated-profile real campaign stopped at credential-setup completion verification, before a task or serving started; cleanup was verified | Operations failure retained; no real task/provider/renewal acceptance for the isolated candidate |
+| 2026-09-10 | Controlled real-provider task completed with a tool-written marker, local delivery, and independent cleanup checks | [Provider experiment](archive/codex-provider-canary.md#fifth-real-run--2026-09-10); earlier failures retained; reusable credentials exposed to the Runner |
+| 2026-09-11 | One task through ordinary services completed using simulated message ingress | [Fixed startup experiment](archive/codex-daemon-startup.md#first-ordinary-service-run--2026-09-11); separate from a real Discord deployment |
+| 2026-09-16 | Two sequential private Discord text tasks completed with replies and sequential container cleanup | [Implementation history](archive/implementation-history.md#current-planning-baseline--2026-09-17); earlier credential-exposed profile, one host, and bounded tasks; earlier failed repeat retained |
+| 2026-10-07 | Isolated-profile real campaign stopped at credential-setup completion verification before a task or serving started; cleanup verified | [October 7 record](archive/implementation-history.md#real-campaign-stopped-at-enrollment-witness-m1-remains-open--2026-10-07); operations failure retained; no real task, provider, or renewal acceptance for the isolated candidate |
 | 2026-10-08 | Source review repaired redirect credential exposure, partial-reply completion, Unicode splitting, and outbound pacing/counting defects; automated checks passed | [Regression tests](../internal/discordconnector/delivery_progress_test.go) and [response-boundary tests](../internal/discordconnector/response_boundaries_test.go); no new live-platform result |
-| 2026-10-19 | One isolated-profile Discord-to-Codex task, exact file/output state, independently checked platform reply and owned cleanup passed | [Fixed-deployment acceptance](real-service-acceptance-2026-10-19.md); natural-renewal inference and bounded real-token scans, with earlier failures preserved |
-| 2026-10-21, 05:43 UTC | Seven project Go artifacts rebuilt with Go 1.26.9; installed/live identity checks, one new task, independent reply, containment, finite token observations and cleanup passed | [Patched-artifact verification](real-service-verification-2026-10-21.md); no new refresh observed, unchanged third-party/C/image pins and prior native fault evidence retain their own scope |
-| 2026-10-21, 06:27 UTC | After fresh CI exposed a missed `crypto/x509` security floor, seven Go 1.26.10 artifacts passed a separate new task, independent reply, containment, finite token observations and cleanup | [Corrected-artifact verification](real-service-verification-2026-10-21.md); generation 3 and a new immutable target retain the prior Owner/database lineage; no new refresh observed |
+| 2026-10-19 | Isolated-profile Go 1.26.7 deployment passed bounded acceptance (`M1` / `CRED-01`) | [Fixed-deployment acceptance](evidence/real-service-acceptance-2026-10-19.md); natural-renewal inference and bounded real-token scans, with earlier failures preserved |
+| 2026-10-21, 05:43 UTC | Seven Go 1.26.9 project executables passed installed/live identity checks and a new real task | [Patched-artifact verification](evidence/real-service-verification-2026-10-21.md); no new refresh observed; unchanged third-party/C/image pins and prior native fault evidence retain their own scope; later flagged by `GO-2026-6809` |
+| 2026-10-21, 06:27 UTC | Seven Go 1.26.10 project executables passed a separate new task after fixing `GO-2026-6809` | [Corrected-artifact verification](evidence/real-service-verification-2026-10-21.md); generation 3 and a new immutable target retain the prior Owner/database lineage; unchanged third-party/C/image pins keep prior scope; no new refresh observed |
 
-The reviewed source baseline was merged as
-[`0dadcfb`](https://github.com/shwdsun/harness-security-gateway/commit/0dadcfb716e8c17fdd5e59b670148dbcfa9d276e).
+The pre-alpha baseline was merged on October 8 as
+[`0dadcfb`](https://github.com/shwdsun/harness-security-gateway/commit/0dadcfb716e8c17fdd5e59b670148dbcfa9d276e);
 [CI for that commit](https://github.com/shwdsun/harness-security-gateway/actions/runs/37707842453)
-passed normal and experimental component checks, mock-image builds and reachable
-Go vulnerability checks. Skipped or excluded native/provider tests retain their
-stated scope. That source merge did not establish real-service acceptance; the
-October 19 result supplies its own bounded evidence. Neither activates a
-production deployment.
+passed normal and experimental component checks, mock-image builds, and reachable Go
+vulnerability checks (skipped or excluded native/provider tests retain their stated
+scope). Later October 19 and October 21 real-service reports record their own tested
+commits; none of these baselines activates a production deployment.
 
 ## Remaining delivery work
 
-- Establish supported installation, update and recovery with predictable
-  operator effort before a personal pilot release.
-- Renew artifact, identity, filesystem and network observations when the
-  accepted deployment inputs change; retain unchanged mechanism evidence
-  with its original date and assumptions.
-- Measure benefit and operating cost against simpler alternatives before
-  expanding the product.
+- Establish supported installation, update, and recovery with predictable operator effort before a personal pilot release.
+- Measure benefit and operating cost against simpler alternatives before expanding the product.
 
-These outcomes are specified in the [delivery roadmap](milestones.md).
-Image and file attachments, additional platforms and general agent orchestration
-remain outside the current product scope.
+See the [delivery roadmap](milestones.md) for completion criteria; image and file
+attachments, additional platforms, and general agent orchestration remain out of scope.
+When accepted deployment inputs change, renew affected artifact, identity, filesystem,
+and network observations while retaining unchanged mechanism evidence with its original
+date and assumptions (see [content evolution and verification scope](content-evolution-and-verification.md)).
 
 ## Historical record
 
-The [implementation history](implementation-history.md) preserves previous
-dated entries and their failures, artifact scope and old readiness statements.
-Use that page for provenance and the technical record. This page is the
-current capability summary.
+See [implementation history](archive/implementation-history.md) for preserved dated
+entries, earlier failures, artifact scopes, and superseded readiness statements; this
+page is the canonical current capability summary.

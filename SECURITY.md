@@ -2,14 +2,15 @@
 
 ## Project maturity
 
-Harness Security Gateway is a pre-alpha personal messaging-to-harness gateway.
-It is not ready for production use. Normal daemon configuration is mock-only;
-the separate opt-in provider canary has two failed real Runs recorded on
-2026-09-10. There is no public
-Discord Connector or approved production Codex target. AI review is advisory;
-the human maintainer owns security claims and release decisions. The limitations in
-[`docs/implementation-status.md`](docs/implementation-status.md) are part of the
-security claim.
+Harness Security Gateway is a pre-alpha personal messaging-to-harness gateway
+and is not ready for production use. Default builds use the simulated mock
+Runner; the Discord Connector and isolated Codex profile exist as experimental
+components without a supported installer or approved production target. AI
+review is advisory, and the human maintainer owns security claims and release
+decisions. Current capabilities, dated experimental boundaries, and open limits
+in [`docs/implementation-status.md`](docs/implementation-status.md) are part of
+the security claim; see [core concepts](docs/concepts.md) for domain terms such
+as `Binding`, `Run`, `Runner`, and `Connector`.
 
 ## Reporting a vulnerability
 
@@ -47,11 +48,13 @@ release or compatibility guarantee exists yet.
 
 ## Out of scope for the current claim
 
-- an absent Discord integration or disabled Codex target;
+- unreleased production Discord deployments, disabled/archived legacy Codex
+  profiles, or experimental build paths not enabled in default builds;
 - production availability, multi-host operation, or high availability;
 - model output quality or a model following hostile instructions when no
   deterministic authority boundary is crossed; and
-- claims explicitly marked pending or unproved in the implementation status.
+- claims explicitly marked pending or unproved in the
+  [implementation status](docs/implementation-status.md).
 
 These exclusions do not make a suspected design flaw uninteresting. They only
 prevent a missing feature from being mistaken for a regression in an enabled

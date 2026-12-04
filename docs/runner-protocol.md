@@ -6,11 +6,13 @@ record. [Core concepts](concepts.md) distinguish these components and the
 independent protocol, profile and configuration versions used below.
 
 HRP/1 is the adapter contract intended to let `sandboxd` run different
-harnesses without knowing vendor CLI flags or event formats. The shipped target
-uses a deterministic mock Runner; a disabled Codex conformance cut exists in
-code, while no Claude Code adapter exists. A future deployable provider target
-would package one harness and a thin fixed-entrypoint adapter in a reviewed OCI
-image.
+harnesses without knowing vendor CLI flags or event formats. In default
+`mock-only` builds, the shipped target uses a deterministic mock Runner and a
+disabled V1 Codex conformance cut exists in code, while no Claude Code adapter
+exists; opt-in Linux/amd64 `codexintegration` builds enable the experimental
+[Codex Profile v4](codex-profile-v4.md) isolated path (`0.4.0-new-only`). A
+future deployable provider target would package one harness and a thin
+fixed-entrypoint adapter in a reviewed OCI image.
 
 The protocol is an adapter contract, not a permission negotiation mechanism.
 All image, mount, network, auth, resource, and sandbox decisions come from the
@@ -39,11 +41,14 @@ implemented mock runtime mount contract is:
 Those are the only currently implemented filesystem surfaces. Static
 harness-adapter configuration is baked into the reviewed, digest-pinned image;
 V1 does not mount `/config/config.json` or accept a dynamic config path. The
-sealed `new_only` Codex Profile v1 instead requires no persistent `/state` at
-all. [TargetManifest v2](target-manifest.md) now expresses that narrower state
+archived `new_only` Codex Profile v1 instead required no persistent `/state` at
+all. [TargetManifest v2](target-manifest.md) expresses that narrower state
 choice and is integrated through the explicit `sandboxd/v3` local mock path.
-`none` receives no state mount; workspace persistence is independent.
-The real Codex profile remains disabled by its separate image/auth/network gates.
+`none` receives no state mount; workspace persistence is independent. In
+default `mock-only` builds, real Codex profiles remain disabled by their
+separate image/auth/network gates, whereas opt-in Linux/amd64
+`codexintegration` builds enable experimental
+[Codex Profile v4](codex-profile-v4.md) (`0.4.0-new-only`).
 
 The default mock image always returns a synthetic session token. Use its
 separate `new-only` Dockerfile target for `new_only` manifests; that executable
@@ -52,10 +57,11 @@ has a build-time fixed policy and no remote/runtime selection mechanism.
 There is deliberately no generic auth mount. Credential delivery is part of a
 harness-specific reviewed policy and must pass a tool-read canary.
 
-## Current Codex adapter cut (disabled)
+## Disabled default-build Codex cut (V1 conformance)
 
 `internal/codexadapter` and `cmd/codex-runner` implement the first
-credential-free conformance cut. Its exact HRP identity is family `codex`,
+credential-free V1 conformance cut (disabled in default `mock-only` builds).
+Its exact HRP identity is family `codex`,
 version `0.1.0-new-only`, with no advertised optional features. A syntactically
 valid `run.start` is accepted into the lifecycle before policy or launch work,
 so every outcome is a valid `run.started` sequence 1 followed by exactly one
@@ -71,7 +77,7 @@ an empty or different value fails before readiness. That removes an ambient
 model or effort default but does not make a provider alias an immutable
 server-side model revision.
 
-The current fixed process contract includes:
+The V1 conformance process contract includes:
 
 - fixed candidate binary path `/usr/local/bin/codex`, workspace `/workspace`,
   inner `workspace-write` sandbox, no approvals, no tool network, no login
@@ -81,51 +87,61 @@ The current fixed process contract includes:
   goals, remote plugin discovery, skill search/dependency install, and bundled
   workspace dependencies;
 - ChatGPT-only login with file-only credential storage;
-- a writable but disposable `/tmp/hgw-codex-home`, created or attested before
-  launch as an owner-only `0700` non-symlink directory containing either
-  nothing or only one owner-only, single-link regular `0600` `auth.json`, with
-  `CODEX_SQLITE_HOME=/tmp/hgw-codex-runner`; neither variable enters the model
-  tool environment;
+- in that V1 layout, a writable but disposable `/tmp/hgw-codex-home`, created or
+  attested before launch as an owner-only `0700` non-symlink directory
+  containing either nothing or only one owner-only, single-link regular `0600`
+  `auth.json`, with `CODEX_SQLITE_HOME=/tmp/hgw-codex-runner`; neither variable
+  enters the model tool environment;
 - user-prompt-free argv, bounded and non-forwarded JSONL/stderr diagnostics, and
   active child cancellation on the first diagnostic-limit violation;
 - a pre-created owner-only final-output inode. Success requires the path still
   names that same regular single-link inode, exact mode, bounded nonblank UTF-8
   without NUL, zero child error, and no pinned Codex final-write failure marker.
 
-No executable Codex target is shipped or selectable from sandboxd examples. The
-current Docker runtime accepts only `builtin.none` auth/network profiles and
-`--network none`; there is no approved image/manifest, auth-file bind, or provider
-egress profile for this adapter. `codex-profile-v1.md` now seals the candidate
-contract and its fingerprint, but the runtime explicitly rejects its expressible
-runner/profile-ref projection. TargetManifest v1 cannot represent the complete
-contract because it requires a persistent state ref. The separate v2 target
-schema's `none` path is integrated for mock only. The separate offline
-[candidate checker](codex-candidate-preflight.md) does not change this runtime
-gate or produce a revision-security pin. Before enablement, a new local
-resolver and runtime profile must keep the whole
-`CODEX_HOME` disposable and bind only the locally resolved dedicated
-refreshable `auth.json` file.
-The image must also prove, rather than infer, that repository config, managed or
-system skills, hooks, plugins, MCP, and other extension sources do not enter the
-model context. The latest recorded CLI 0.148 system-skill canary failed, and no
-exact 0.151 image canary proves closure, so the gate remains failed closed.
+No executable Codex target is shipped in the default `mock-only` build or
+selectable from mock `sandboxd` examples. The default Docker runtime accepts
+only `builtin.none` auth/network profiles and `--network none`; it explicitly
+rejects the `0.1.0-new-only` adapter's expressible runner/profile-ref
+projection, and there is no approved default-build image/manifest, auth-file
+bind, or provider egress profile for this adapter. Earlier V1–V3
+work—including the archived [Codex Profile v1](archive/codex-profile-v1.md)
+contract (which `TargetManifest` v1 could not express because it required a
+persistent `state_ref`, while v2's `none` path in default builds is integrated
+for mock only) and the archived
+[candidate checker](archive/codex-candidate-preflight.md)—does not unlock
+runtime execution or produce a revision-security pin. Instead, opt-in
+Linux/amd64 `codexintegration` builds enable experimental
+[Codex Profile v4](codex-profile-v4.md) (`sandboxd/codex-isolated-v2`, adapter
+`0.4.0-new-only`), which holds reusable provider credentials in the Owner
+domain rather than using the V1 `/tmp/hgw-codex-home/auth.json` bind layout;
+see [implementation status](implementation-status.md#credential-isolation) for its
+bounded experimental scope. For the disabled `0.1.0-new-only` V1 conformance
+cut above, an image would still need to prove, rather than infer, that
+repository config, managed or system skills, hooks, plugins, MCP, and other
+extension sources do not enter the model context; the earlier CLI `0.148`
+system-skill canary failed, and no exact `0.151` image canary closes that V1
+gate, so default-build Codex execution remains failed closed.
 
-The launcher signals the original process group with TERM then KILL. A detached
-descendant can leave that group; therefore the adapter result is not sufficient
-quiescence evidence. The generic controller now stages each terminal privately
-in sandbox schema v8 and publishes it, its successor session, and lock release
-in one transaction only after the runtime cleanup boundary succeeds. Cleanup
-failure and restart tests verify that no terminal enters the execution-wire
-snapshot early and the original candidate survives. They use fake runtimes;
-container-level tests must still cover leader-exits-first and `setsid`
-descendants. There is no Codex-specific release branch.
-The digest-pinned image must also canary the CLI's retained-inode write behavior,
-credential refresh/lifetime, exact residual writes, and model-control versus
-tool-egress separation.
+Those V1 conformance checks also established general runtime-quiescence lessons:
+the launcher signals the original process group with TERM then KILL, but a
+detached descendant can leave that group, so adapter exit alone is not
+sufficient quiescence evidence. The generic controller stages each terminal
+privately in sandbox schema v8+ and publishes it, its successor session, and lock
+release in one transaction only after the runtime cleanup boundary succeeds.
+Fake-runtime cleanup-failure and restart tests verify that no terminal enters
+the execution-wire snapshot early and the original candidate survives, while
+container-level tests cover leader-exits-first and `setsid` descendants. For a
+V1 image gate, retained-inode write behavior, credential refresh/lifetime,
+exact residual writes, and model-control versus tool-egress separation remain
+unclosed in default builds; see [Codex Profile v4](codex-profile-v4.md) and
+[implementation status](implementation-status.md) for current opt-in
+experimental status and bounded acceptance. There is no Codex-specific release
+branch.
 
 ## Startup handshake
 
-The first runner frame is:
+The first runner frame (shown using the V1 conformance cut's `0.1.0-new-only`
+identity) is:
 
 ```json
 {"protocol":"hrp/1","type":"runner.ready","adapter":{"family":"codex","version":"0.1.0-new-only"},"features":[]}
@@ -134,11 +150,12 @@ The first runner frame is:
 Features describe protocol behavior; they never grant filesystem, network, or
 credential authority. `sandboxd` checks the frame against the pinned manifest.
 
-The blocked private-messaging v2 candidate uses the same HRP/1 shape and empty
-feature set but reports adapter `0.2.0-new-only`. Its fixed, non-secret
-developer instruction appears in argv; the untrusted user prompt does not.
-That semantic change requires a different TargetRevision even though the wire
-protocol is unchanged.
+The archived private-messaging V2 candidate uses the same HRP/1 shape and empty
+feature set with adapter `0.2.0-new-only` (while the opt-in experimental
+[Codex Profile v4](codex-profile-v4.md) build reports `0.4.0-new-only`). Its
+fixed, non-secret developer instruction appears in argv; the untrusted user
+prompt does not. That semantic change requires a different TargetRevision even
+though the wire protocol is unchanged.
 
 It then sends exactly one start frame:
 

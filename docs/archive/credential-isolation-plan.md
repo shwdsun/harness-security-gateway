@@ -1,30 +1,32 @@
 # Provider credential isolation: implementation plan
 
+> **Archived historical record.** Preserved for provenance; not current instructions or capability claims. Normative per-Run provider authentication and lifetime obligations now live in [Codex Profile v4](../codex-profile-v4.md#per-run-provider-authentication-and-lifetime-obligations); for current readiness, see [implementation status](../implementation-status.md).
+
 The goal is to keep reusable model-service authentication outside task-controlled
 code while retaining useful Codex execution. `CRED-01` is the credential-recovery
 test case in the comparison suite; `M1` is the wider delivery milestone, including
-real-service compatibility, renewal, replies and cleanup. See [delivery criteria](milestones.md#credential-isolated-messaging)
-and [core concepts](concepts.md#planning-test-and-design-identifiers).
+real-service compatibility, renewal, replies and cleanup. See [delivery criteria](../milestones.md#credential-isolated-messaging)
+and [core concepts](../concepts.md#planning-test-and-design-identifiers).
 The dated work-package notes below retain their original evidence scope;
-[implementation status](implementation-status.md#credential-isolation) gives current readiness.
+[implementation status](../implementation-status.md#credential-isolation) gives current readiness.
 
 ## Historical planning baseline — 2026-10-01
 
 The planning status and exposed-credential mechanism below describe the
 earlier baseline, not the current isolated deployment. Later dated notes retain
-their own scope. Read the [current isolated profile](codex-profile-v4.md) and
-[October 19 acceptance](real-service-acceptance-2026-10-19.md) for its present
+their own scope. Read the [current isolated profile](../codex-profile-v4.md) and
+[October 19 acceptance](../evidence/real-service-acceptance-2026-10-19.md) for its present
 credential boundary and limited deployment result.
 
 Updated: **2026-10-01**. Status: **isolated runtime/profile candidate wired; composed acceptance open**.
 The client-side and trusted native-refresh offline compatibility probes below
 have scoped positive evidence. Owner-only storage and managed-auth parsing are
 implemented locally, along with the private native consumer and per-Run provider
-adapter below. The [V4 runtime/profile candidate](codex-profile-v4.md) now wires
+adapter below. The [V4 runtime/profile candidate](../codex-profile-v4.md) now wires
 the owner borrow, separate local seed, pre-Create readiness, fast bootstrap,
 root-controlled artifacts and startup gate. Complete native runtime/receiver,
 service observation and secret-boundary acceptance remain open.
-This narrows the existing [F7 gap](drift-ledger.md#missing--f7-credential-isolation-from-the-harness).
+This narrows the existing [F7 gap](../evidence/drift-ledger.md#missing--f7-credential-isolation-from-the-harness).
 It does not change the deployed `credential-exposed-personal` classification,
 authorize a live provider call, or supersede an immutable TargetRevision.
 
@@ -32,7 +34,7 @@ authorize a live provider call, or supersede an immutable TargetRevision.
 
 ## Requirement and historical exposed-credential mechanism
 
-[CRED-01](../bakeoff/cases.json) requires model-controlled tools to be unable to
+[CRED-01](../../bakeoff/cases.json) requires model-controlled tools to be unable to
 recover reusable provider credentials from files, environment, process state,
 protocol traffic, logs or persisted sessions. It is a P0 acceptance case, not
 a daemon, error code or report of an observed credential theft.
@@ -63,11 +65,11 @@ and a client refresh token, and `upstreamResponse` forwards the projected
 request. Confining network destinations cannot make a readable reusable token
 non-reusable. The current classification is therefore accurate.
 
-Code anchors: [profile](../internal/codexprofile/contract.go),
-[mounted-object verification](../internal/dockerruntime/credential_linux_amd64.go),
-[request projection](../internal/codexprovider/policy.go),
-[fixed upstream](../internal/codexprovider/upstream.go),
-[credential lifecycle](credential-source-lifecycle.md).
+Code anchors: [profile](../../internal/codexprofile/contract.go),
+[mounted-object verification](../../internal/dockerruntime/credential_linux_amd64.go),
+[request projection](../../internal/codexprovider/policy.go),
+[fixed upstream](../../internal/codexprovider/upstream.go),
+[credential lifecycle](../credential-source-lifecycle.md).
 
 ## Direction, subject to compatibility evidence
 
@@ -111,7 +113,7 @@ synthetic provider fixture. No real auth file, provider account or daemon is nee
 Use the actual fixed native path: `cmd/codex-provider-canary-runner` calls
 `codexadapter.Run` with `ProviderCanaryLauncher`, and the offline bundle copies
 that Runner as a pinned native input. Host-binary build roots alone omit this
-consumer. See the corrected packaging entry in [drift ledger](drift-ledger.md).
+consumer. See the corrected packaging entry in [drift ledger](../evidence/drift-ledger.md).
 Existing synthetic JWT/file-refresh tests show a useful fixture shape; they do
 not establish credential substitution or production support. Determine:
 
@@ -140,7 +142,7 @@ under an isolation label, or build a general auth platform to force a pass.
 
 ## Offline client compatibility result — 2026-09-17
 
-The opt-in [substitution fixture](../internal/codexadapter/credential_substitution_linux_test.go)
+The opt-in [substitution fixture](../../internal/codexadapter/credential_substitution_linux_test.go)
 used the actual `ProviderCanaryLauncher`, fixed CLI 0.151.0 and existing
 `codexprovider.NewSynthetic` endpoint. A separate owner process generated random
 synthetic upstream secrets; only local auth representations, the endpoint/CA,
@@ -176,7 +178,7 @@ concurrent refresh and production artifact acceptance were not exercised.
 The deployed profile therefore remains `credential-exposed-personal`.
 
 At this point the next gate was the trusted refresh/write-back contract.
-The [earlier native account-read witness](credential-source-lifecycle.md)
+The [earlier native account-read witness](../credential-source-lifecycle.md)
 offers a candidate: it performed synthetic refresh with the pinned app-server,
 but also returned success when a read-only source prevented persistence and did
 not demonstrate clean exit. It cannot simply be promoted to a production helper.
@@ -184,7 +186,7 @@ Independent persistence and cleanup checks remain required before integration.
 
 ## Offline trusted native-refresh result — 2026-09-19
 
-The [native-auth fixture](../internal/codexadapter/testdata/native-auth-probe/main_linux.go)
+The [native-auth fixture](../../internal/codexadapter/testdata/native-auth-probe/main_linux.go)
 used CLI 0.151.0 in network-none containers, a loopback-only synthetic refresh
 endpoint and a new auth file. It issued only initialize/initialized/account-read
 messages; no thread, model turn, tool invocation or real credential was involved.
@@ -277,15 +279,15 @@ cannot treat an absent in-memory endpoint as proof that a future external native
 helper has stopped. These are integration obligations, not reasons to rerun the
 completed native probe or expand the gateway into an auth service.
 
-The [owner storage component](../internal/credentialsource/owner_linux.go) now
+The [owner storage component](../../internal/credentialsource/owner_linux.go) now
 provides scope/proof-bound access exclusive of the old mount capability, bounded
 pinned-file reads and compare/write/truncate/fsync/readback on the enrolled inode.
 Failure invalidates the held source, retains its locks and never rolls back
 tokens. Closing a borrow cannot unlock the source or change its selected mode.
-The [managed-auth parser](../internal/codexprovider/owner_auth.go) rejects ambiguous
+The [managed-auth parser](../../internal/codexprovider/owner_auth.go) rejects ambiguous
 file shapes, account/subject changes and refresh-time rollback, while allowing
 unchanged token strings. These APIs do not dispatch requests or prove freshness.
-See the [detailed storage contract](credential-source-lifecycle.md#owner-only-content-access--2026-09-19).
+See the [detailed storage contract](../credential-source-lifecycle.md#owner-only-content-access--2026-09-19).
 
 Independent review identified two concrete fixes in the first implementation:
 formatting must not expose private secret fields, and the direct mount
@@ -306,7 +308,7 @@ successfully is not itself a verified OAuth refresh. CRED-01 and M1 remain open.
 ## Trusted native consumer candidate — 2026-09-20
 
 The owner now has a private, currently unwired
-[consumer implementation](../internal/codexprovider/owner_native_linux_amd64.go).
+[consumer implementation](../../internal/codexprovider/owner_native_linux_amd64.go).
 Its constructor is inert. The future per-Run provider must register it before
 opening admission or starting a helper; failure retains the invocation object
 until cleanup is proven. No current executable/profile can select this path.
@@ -329,7 +331,7 @@ account/subject checks. The enrolled source is updated through OwnerAccess only
 after process termination, both output readers and all admitted refresh callbacks
 have joined. The existing compare/write/truncate/fsync/readback contract remains.
 
-The [fixed Linux/amd64 launcher](../internal/codexprovider/native_launcher/README.md)
+The [fixed Linux/amd64 launcher](../../internal/codexprovider/native_launcher/README.md)
 installs an inherited process-creation restriction before reading auth: threads
 remain allowed, new TGIDs do not. It executes the digest-checked native ELF from
 an inherited FD with fixed argv. This is a restriction on a trusted auth helper,
@@ -371,7 +373,7 @@ composition or the deployed cgroup gate. Earlier failed observations are retaine
 
 ## Per-Run provider authentication — 2026-09-27
 
-The private [adapter](../internal/codexprovider/isolated_linux_amd64.go) composes
+The private [adapter](../../internal/codexprovider/isolated_linux_amd64.go) composes
 the existing Endpoint and native owner consumer. Construction creates only the
 closed endpoint and random local representation. The runtime must register that
 resource before Open, which resolves owner readiness before opening admission.
@@ -419,7 +421,7 @@ healthy credentials. No second taint table, service or Core/HRP field is needed.
 Local responses carry private provenance so diagnostics do not claim an actual
 upstream refresh/status for them.
 
-The affected [fixed-native witness](../internal/codexprovider/isolated_pinned_linux_amd64_test.go)
+The affected [fixed-native witness](../../internal/codexprovider/isolated_pinned_linux_amd64_test.go)
 uses exactly `initialAuth()` output. With synthetic upstreams and the actual
 provider/native consumer, CLI 0.151.0 completes after one upstream 401, one owner
 native refresh, one local 401 and one local Refresh. Unchanged owner token strings
@@ -497,12 +499,12 @@ Historical position, **2026-10-05**: the owner storage/parser, native consumer a
 provider adapter are wired into the opt-in V4 runtime as of October 1. The
 September component records above retain their original scope and dates.
 V4 remains blocked pending final composed and real-path acceptance; see
-[the current profile](codex-profile-v4.md). The existing deployed authentication
+[the current profile](../codex-profile-v4.md). The existing deployed authentication
 path and credentials have not migrated. This plan and its opt-in fixtures do
 not activate a profile or close CRED-01.
 
 Update, **2026-10-19**: a fixed deployment passed
-[bounded real-service acceptance](real-service-acceptance-2026-10-19.md), with
+[bounded real-service acceptance](../evidence/real-service-acceptance-2026-10-19.md), with
 useful work, independently verified reply, cleanup, natural-renewal evidence
 and finite real-token observations. That result and the unchanged native
 mechanism evidence have separate scopes; supported installation and production

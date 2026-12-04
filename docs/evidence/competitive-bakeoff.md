@@ -6,7 +6,7 @@ Status: protocol prepared; no completed live comparison verdict.
 IDs such as `CRED-01` identify individual tests; `A`/`F` labels connect them to
 design assumptions and constraints; `P0` identifies mandatory requirements for
 the relevant acceptance scope. These are distinct reference systems, explained
-in [core concepts](concepts.md#planning-test-and-design-identifiers).
+in [core concepts](../concepts.md#planning-test-and-design-identifiers).
 
 ## Purpose
 
@@ -14,14 +14,14 @@ This bake-off compares the security and operating properties of existing
 messaging-to-harness systems. It is not a feature-count comparison and its
 documentation review is not evidence of a pass.
 
-The canonical cases are in [`bakeoff/cases.json`](../bakeoff/cases.json). Copy
-[`bakeoff/result-template.md`](../bakeoff/result-template.md) for each candidate
+The canonical cases are in [`bakeoff/cases.json`](../../bakeoff/cases.json). Copy
+[`bakeoff/result-template.md`](../../bakeoff/result-template.md) for each candidate
 and deployment profile.
 
 ## What each case is for
 
 A case earns its place by testing a consequence that
-[first-principles.md](first-principles.md) forces, not by naming a feature. The
+[first-principles.md](../first-principles.md) forces, not by naming a feature. The
 mapping is part of the protocol: a case that traces to nothing is measuring a
 preference, and a consequence with no case is a comparison that cannot
 distinguish two candidates where it matters most.
@@ -56,17 +56,22 @@ container against the real argument builder: no network stack at all, no mount
 the manifest did not name, no bare volume flag, no capability, no privilege
 escalation, a read-only root, a `nosuid,nodev,noexec` scratch filesystem, and
 every resource bound taken from the immutable manifest rather than a default.
-`internal/codexprofile/bakeoff_evidence_test.go` pins the profile's own claims:
-no project instructions, no user-managed customization, no dynamic extensions,
-`builtin.none` skills, tool egress and private network denied separately from
-the mediated control path.
+`internal/codexprofile/bakeoff_evidence_test.go` pins the earlier V1–V3
+profile's own claims (`codexprofile.*V1`): no project instructions, no
+user-managed customization, no dynamic extensions, `builtin.none` skills, tool
+egress and private network denied separately from the mediated control path.
 
-The same file pins the claim this profile does **not** meet. `CRED-01` requires
-that model-controlled tools cannot recover a reusable provider credential, and
-the profile is classified `credential-exposed-personal` because it bind-mounts
-the real credential file into the container. The test fails if the
-classification and the mechanism ever drift apart in either direction: a mount
-quietly weakened, or isolation claimed without changing the mount.
+The same file pins the claim that earlier V1–V3 profile does **not** meet.
+`CRED-01` requires that model-controlled tools cannot recover a reusable
+provider credential, and V1–V3 is classified `credential-exposed-personal`
+because it bind-mounts the real credential file into the container. The test
+fails if that V1–V3 classification and mechanism ever drift apart in either
+direction. Experimental [Codex Profile v4](../codex-profile-v4.md)
+(`codexprofile.V4()`, `credential-isolated-candidate`) subsequently moved real
+provider credentials into `Owner` outside the Runner and passed bounded
+single-deployment `M1`/`CRED-01` acceptance (see
+[implementation status](../implementation-status.md#credential-isolation)); the
+multi-candidate comparative bake-off itself remains unexecuted.
 
 None of this substitutes for the live cases. A structural property is what the
 lab should not have to rediscover; it is not evidence that a native tool failed
@@ -83,7 +88,7 @@ Do not combine the results.
 | Claude Code Channels | Official Discord quick start | Static sender allowlist, DM-only, strict permissions, sandbox fail-closed |
 | OpenClaw | Official Discord quick start | Sender allowlist, sandbox `all`, no elevated tools, reviewed binds and egress |
 | NanoClaw | Pinned core plus pinned Discord/Codex additions | Per-agent isolation, reviewed mounts, credential vault/proxy, constrained egress |
-| Harness Security Gateway | Not eligible until the real slice exists | Private Discord plus immutable Codex target and all P0 controls |
+| Harness Security Gateway | No quick-start installer (default builds are mock-only; personal pilot `M2` open) | Private Discord plus immutable Codex Profile v4 target and all P0 controls |
 
 Current official documentation establishes useful baselines:
 
